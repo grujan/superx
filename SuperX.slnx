@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SuperX.Application/SuperX.Application.csproj" />
+    <Project Path="src/SuperX.Demo/SuperX.Demo.csproj" />
+    <Project Path="src/SuperX.Domain/SuperX.Domain.csproj" />
+    <Project Path="src/SuperX.Infrastructure/SuperX.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SuperX.Domain.Tests/SuperX.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
