@@ -64,6 +64,6 @@ public sealed class CheckoutService(
         await unitOfWork.SaveChangesAsync(ct);
 
         logger.LogInformation("Order {OrderNumber} placed by client {ClientId} for {Total}", order.Number, client.Id, order.Totals.Gross);
-        return OrderDto.From(order);
+        return OrderDto.From(order, client.Name);
     }
 }

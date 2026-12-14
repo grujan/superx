@@ -18,8 +18,11 @@ public sealed class InventoryService(IRepository<StockItem> stock, IUnitOfWork u
         return StockDto.From(item);
     }
 
-    public async Task<IReadOnlyList<StockDto>> ListAsync(CancellationToken ct = default) =>
-        [.. (await stock.ListAsync(ct: ct)).OrderBy(s => s.Sku).Select(StockDto.From)];
+    public async Task<IReadOnlyList<StockDto>> ListAsync(bool lowOnly = false, CancellationToken ct = default)
+    {
+        var items = await stock.ListAsync(ct: ct);
+        return [.. items.Where(s => !lowOnly || s.IsLow).OrderBy(s => s.Sku).Select(StockDto.From)];
+    }
 
     /// <summary>
     /// Yields the stock report row by row. With EF Core (PR 3) the rows stream from the database

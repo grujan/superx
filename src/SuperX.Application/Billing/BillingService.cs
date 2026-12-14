@@ -19,18 +19,37 @@ public sealed class BillingService(
     IUnitOfWork unitOfWork,
     TimeProvider time)
 {
-    public async Task<IReadOnlyList<InvoiceDto>> ListInvoicesAsync(Guid? clientId = null, CancellationToken ct = default)
+    public async Task<PagedResult<InvoiceDto>> ListInvoicesAsync(
+        Guid? clientId = null,
+        InvoiceStatus? status = null,
+        bool overdueOnly = false,
+        int page = 1,
+        int pageSize = 20,
+        CancellationToken ct = default)
     {
-        var list = await invoices.ListAsync(i => clientId == null || i.ClientId == clientId, ct);
-        return [.. list.OrderByDescending(i => i.IssuedAt).Select(InvoiceDto.From)];
+        var now = time.GetUtcNow();
+        var list = await invoices.ListAsync(
+            i => (clientId == null || i.ClientId == clientId) && (status == null || i.Status == status),
+            ct);
+
+        return list
+            .Where(i => !overdueOnly || i.IsOverdue(now))
+            .OrderByDescending(i => i.IssuedAt)
+            .Select(i => InvoiceDto.From(i, now))
+            .ToPagedResult(page, pageSize);
     }
 
     public async Task<InvoiceDto> GetInvoiceAsync(Guid invoiceId, CancellationToken ct = default) =>
-        InvoiceDto.From(await invoices.GetRequiredAsync(invoiceId, ct));
+        InvoiceDto.From(await invoices.GetRequiredAsync(invoiceId, ct), time.GetUtcNow());
 
-    public async Task<IReadOnlyList<CreditNoteDto>> ListCreditNotesAsync(Guid? invoiceId = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<CreditNoteDto>> ListCreditNotesAsync(
+        Guid? invoiceId = null,
+        Guid? clientId = null,
+        CancellationToken ct = default)
     {
-        var list = await creditNotes.ListAsync(c => invoiceId == null || c.InvoiceId == invoiceId, ct);
+        var list = await creditNotes.ListAsync(
+            c => (invoiceId == null || c.InvoiceId == invoiceId) && (clientId == null || c.ClientId == clientId),
+            ct);
         return [.. list.OrderByDescending(c => c.IssuedAt).Select(CreditNoteDto.From)];
     }
 
@@ -38,19 +57,20 @@ public sealed class BillingService(
     public async Task<InvoiceDto> RegisterBankPaymentAsync(Guid invoiceId, decimal amount, string reference, CancellationToken ct = default)
     {
         var invoice = await invoices.GetRequiredAsync(invoiceId, ct);
-        invoice.RegisterPayment(Money.Eur(amount), PaymentMethod.BankTransfer, reference, time.GetUtcNow());
+        var now = time.GetUtcNow();
+        invoice.RegisterPayment(Money.Eur(amount), PaymentMethod.BankTransfer, reference, now);
         await unitOfWork.SaveChangesAsync(ct);
-        return InvoiceDto.From(invoice);
+        return InvoiceDto.From(invoice, now);
     }
 
     /// <summary>
     /// Credits invoice lines, for example for returned goods. Returned goods can go back into stock,
     /// and anything the client already paid for the credited lines is refunded to their card.
     /// </summary>
-    public async Task<CreditNoteDto> IssueCreditNoteAsync(IssueCreditNoteRequest request, CancellationToken ct = default)
+    public async Task<CreditNoteDto> IssueCreditNoteAsync(Guid invoiceId, IssueCreditNoteRequest request, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var invoice = await invoices.GetRequiredAsync(request.InvoiceId, ct);
+        var invoice = await invoices.GetRequiredAsync(invoiceId, ct);
 
         var now = time.GetUtcNow();
         var number = await numbers.NextAsync(DocumentType.CreditNote, now, ct);
