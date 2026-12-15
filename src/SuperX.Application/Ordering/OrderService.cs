@@ -22,19 +22,32 @@ public sealed class OrderService(
     IUnitOfWork unitOfWork,
     TimeProvider time)
 {
-    public async Task<IReadOnlyList<OrderDto>> ListAsync(
+    public async Task<PagedResult<OrderDto>> ListAsync(
         OrderStatus? status = null,
         Guid? clientId = null,
+        int page = 1,
+        int pageSize = 20,
         CancellationToken ct = default)
     {
         var list = await orders.ListAsync(
             o => (status == null || o.Status == status) && (clientId == null || o.ClientId == clientId),
             ct);
-        return [.. list.OrderByDescending(o => o.PlacedAt).Select(OrderDto.From)];
+
+        var clientIds = list.Select(o => o.ClientId).Distinct().ToList();
+        var names = (await clients.ListAsync(c => clientIds.Contains(c.Id), ct)).ToDictionary(c => c.Id, c => c.Name);
+
+        return list
+            .OrderByDescending(o => o.PlacedAt)
+            .Select(o => OrderDto.From(o, names.GetValueOrDefault(o.ClientId, "?")))
+            .ToPagedResult(page, pageSize);
     }
 
-    public async Task<OrderDto> GetAsync(Guid orderId, CancellationToken ct = default) =>
-        OrderDto.From(await orders.GetRequiredAsync(orderId, ct));
+    public async Task<OrderDto> GetAsync(Guid orderId, CancellationToken ct = default)
+    {
+        var order = await orders.GetRequiredAsync(orderId, ct);
+        var client = await clients.GetByIdAsync(order.ClientId, ct);
+        return OrderDto.From(order, client?.Name ?? "?");
+    }
 
     /// <summary>
     /// Confirms the order and issues its invoice. Companies must stay within their credit limit;

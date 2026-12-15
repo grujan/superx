@@ -85,7 +85,8 @@ internal sealed class ShopScenario(
         var invoice = await billing.GetInvoiceAsync(anaInvoice.InvoiceId, ct);
         var mouseLine = invoice.Lines.Single(l => l.Sku == "MOUSE-01");
         var creditNote = await billing.IssueCreditNoteAsync(
-            new IssueCreditNoteRequest(invoice.Id, [new CreditNoteLineRequest(mouseLine.Id, 1)], "Returned: changed mind", ReturnToStock: true),
+            invoice.Id,
+            new IssueCreditNoteRequest([new CreditNoteLineRequest(mouseLine.Id, 1)], "Returned: changed mind", ReturnToStock: true),
             ct);
         Out.Ok($"Credit note {creditNote.Number}: {creditNote.Total:N2} EUR; mouse back in stock, refunded to card");
 
@@ -115,7 +116,7 @@ internal sealed class ShopScenario(
         }
 
         Out.Info("Invoices:");
-        foreach (var inv in (await billing.ListInvoicesAsync(ct: ct)).OrderBy(i => i.Number, StringComparer.Ordinal))
+        foreach (var inv in (await billing.ListInvoicesAsync(ct: ct)).Items.OrderBy(i => i.Number, StringComparer.Ordinal))
         {
             Out.Info($"  {inv.Number}  {inv.ClientName,-14} {inv.Status,-9} total {inv.Total,9:N2}  credited {inv.Credited,7:N2}  due {inv.AmountDue,9:N2}");
         }

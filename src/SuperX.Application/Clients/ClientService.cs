@@ -8,6 +8,12 @@ namespace SuperX.Application.Clients;
 
 public sealed class ClientService(IRepository<Client> clients, IUnitOfWork unitOfWork)
 {
+    public async Task<IReadOnlyList<ClientDto>> ListAsync(CancellationToken ct = default) =>
+        [.. (await clients.ListAsync(ct: ct)).OrderBy(c => c.Name).Select(ClientDto.From)];
+
+    public async Task<ClientDto> GetAsync(Guid clientId, CancellationToken ct = default) =>
+        ClientDto.From(await clients.GetRequiredAsync(clientId, ct));
+
     public Task<Guid> RegisterIndividualAsync(RegisterIndividualRequest request, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(request);
