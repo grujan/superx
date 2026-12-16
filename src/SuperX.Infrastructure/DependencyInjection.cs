@@ -7,6 +7,7 @@ using SuperX.Infrastructure.Fakes;
 using SuperX.Infrastructure.InMemory;
 using SuperX.Infrastructure.Notifications;
 using SuperX.Infrastructure.Persistence;
+using SuperX.Infrastructure.Security;
 
 namespace SuperX.Infrastructure;
 
@@ -52,6 +53,7 @@ public static class DependencyInjection
 
     private static IServiceCollection AddExternalServices(this IServiceCollection services)
     {
+        services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
         services.AddSingleton<IPaymentGateway, FakePaymentGateway>();
         services.TryAddSingleton<INotificationSender, LoggingNotificationSender>();
         return services;

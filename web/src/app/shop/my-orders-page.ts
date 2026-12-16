@@ -1,8 +1,7 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { Api } from '@/core/api';
 import { Order, Paged } from '@/core/models';
-import { Session } from '@/core/session';
 import { attempt } from '@/core/toasts';
 import { OrderLines } from '@/shared/order-lines';
 import { Pager } from '@/shared/pager';
@@ -15,7 +14,7 @@ import { StatusBadge } from '@/shared/status-badge';
     <div class="page-header">
       <div>
         <h1>My orders</h1>
-        <p class="muted">Orders of {{ session.client()?.name }}.</p>
+        <p class="muted">Newest first. We confirm orders within one working day.</p>
       </div>
     </div>
 
@@ -67,18 +66,14 @@ import { StatusBadge } from '@/shared/status-badge';
     }
   `,
 })
-export class MyOrdersPage {
+export class MyOrdersPage implements OnInit {
   readonly #api = inject(Api);
-  protected readonly session = inject(Session);
 
   protected readonly result = signal<Paged<Order> | null>(null);
   protected readonly expandedId = signal<string | null>(null);
 
-  constructor() {
-    effect(() => {
-      this.session.clientId();
-      untracked(() => void this.load(1));
-    });
+  ngOnInit(): void {
+    void this.load(1);
   }
 
   protected toggle(id: string): void {
@@ -86,13 +81,8 @@ export class MyOrdersPage {
   }
 
   protected async load(page: number): Promise<void> {
-    const clientId = this.session.clientId();
-    if (!clientId) {
-      this.result.set(null);
-      return;
-    }
-    const result = await attempt(() => this.#api.orders({ clientId, page, pageSize: 10 }));
-    if (result && clientId === this.session.clientId()) {
+    const result = await attempt(() => this.#api.myOrders({ page, pageSize: 10 }));
+    if (result) {
       this.result.set(result);
     }
   }

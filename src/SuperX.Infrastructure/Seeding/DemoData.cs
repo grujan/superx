@@ -5,6 +5,8 @@ using SuperX.Application.Clients;
 using SuperX.Application.Contracts;
 using SuperX.Application.Inventory;
 using SuperX.Application.Ordering;
+using SuperX.Application.Users;
+using SuperX.Domain.Users;
 
 namespace SuperX.Infrastructure.Seeding;
 
@@ -42,7 +44,44 @@ public static class DemoData
         new("BOOK-CLEAN", "Clean Architecture", 35m, 0.10m, "Books", 25, 5, "Robert C. Martin on structuring software."),
     ];
 
+    /// <summary>The password of every demo account. Demo data only: never seed a real system.</summary>
+    public const string DemoPassword = "Demo123!";
+
+    private static readonly (string Name, string Email, UserRole Role)[] Staff =
+    [
+        ("Ada Admin", "admin@superx.example", UserRole.Admin),
+        ("Sara Sales", "sales@superx.example", UserRole.Sales),
+        ("Vuk Warehouse", "warehouse@superx.example", UserRole.Warehouse),
+    ];
+
     public static async Task SeedDemoDataAsync(this IServiceProvider services, CancellationToken ct = default)
+    {
+        await SeedShopAsync(services, ct);
+        await SeedUsersAsync(services, ct);
+    }
+
+    /// <summary>Staff accounts, and a login for every client, named and addressed like the client.</summary>
+    private static async Task SeedUsersAsync(IServiceProvider services, CancellationToken ct)
+    {
+        await using var scope = services.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserService>();
+        if ((await users.ListAsync(ct)).Count > 0)
+        {
+            return;
+        }
+
+        foreach (var (name, email, role) in Staff)
+        {
+            await users.CreateAsync(new CreateUserRequest(name, email, DemoPassword, role), ct);
+        }
+
+        foreach (var client in await scope.ServiceProvider.GetRequiredService<ClientService>().ListAsync(ct))
+        {
+            await users.CreateAsync(new CreateUserRequest(client.Name, client.Email, DemoPassword, UserRole.Customer, client.Id), ct);
+        }
+    }
+
+    private static async Task SeedShopAsync(IServiceProvider services, CancellationToken ct)
     {
         await using var scope = services.CreateAsyncScope();
         var provider = scope.ServiceProvider;

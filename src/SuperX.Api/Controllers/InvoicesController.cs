@@ -1,11 +1,14 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SuperX.Application.Billing;
 using SuperX.Application.Contracts;
+using SuperX.Application.Users;
 using SuperX.Domain.Billing;
 
 namespace SuperX.Api.Controllers;
 
 [Route("api/invoices")]
+[Authorize(Policy = Permission.ManageBilling)]
 public sealed class InvoicesController(BillingService billing) : ApiController
 {
     /// <summary>Invoices, newest first. Filter by client, status, or overdue only.</summary>

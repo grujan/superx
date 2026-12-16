@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using SuperX.Domain.Common;
+using SuperX.Domain.Users;
 
 namespace SuperX.Application.Contracts;
 
@@ -74,3 +75,22 @@ public sealed record IssueCreditNoteRequest(
     [Required, MinLength(1)] IReadOnlyList<CreditNoteLineRequest> Lines,
     [Required, StringLength(500)] string Reason,
     bool ReturnToStock);
+
+public sealed record SignInRequest(
+    [Required, EmailAddress, StringLength(254)] string Email,
+    [Required, StringLength(128)] string Password);
+
+/// <summary>Self-service sign-up for a private customer, who pays by card.</summary>
+public sealed record RegisterCustomerRequest(
+    [Required, StringLength(200)] string Name,
+    [Required, EmailAddress, StringLength(254)] string Email,
+    [Required, StringLength(128, MinimumLength = 8)] string Password,
+    [Required] AddressDto Address);
+
+/// <summary>A staff account, or a customer login for an existing client (a company's buyer).</summary>
+public sealed record CreateUserRequest(
+    [Required, StringLength(200)] string Name,
+    [Required, EmailAddress, StringLength(254)] string Email,
+    [Required, StringLength(128, MinimumLength = 8)] string Password,
+    [EnumDataType(typeof(UserRole))] UserRole Role,
+    Guid? ClientId = null);

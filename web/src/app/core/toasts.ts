@@ -37,12 +37,16 @@ export class Toasts {
 /**
  * Shows every failed API call as an error toast, using the problem details the API returns.
  * Pages therefore don't need their own error messages; they just stop what they were doing.
+ * An expired session (401 outside sign-in) is left to the auth interceptor.
  */
 export const problemInterceptor: HttpInterceptorFn = (request, next) => {
   const toasts = inject(Toasts);
   return next(request).pipe(
     catchError((error: HttpErrorResponse) => {
-      toasts.error(describe(error));
+      const sessionExpired = error.status === 401 && !request.url.startsWith('/api/auth/');
+      if (!sessionExpired) {
+        toasts.error(describe(error));
+      }
       return throwError(() => error);
     }),
   );

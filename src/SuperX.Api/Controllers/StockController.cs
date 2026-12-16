@@ -1,10 +1,13 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SuperX.Application.Contracts;
 using SuperX.Application.Inventory;
+using SuperX.Application.Users;
 
 namespace SuperX.Api.Controllers;
 
 [Route("api/stock")]
+[Authorize(Policy = Permission.ManageStock)]
 public sealed class StockController(InventoryService inventory) : ApiController
 {
     /// <summary>Stock levels per article. <c>lowOnly</c> lists only articles at or below their reorder level.</summary>

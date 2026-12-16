@@ -1,10 +1,13 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SuperX.Application.Clients;
 using SuperX.Application.Contracts;
+using SuperX.Application.Users;
 
 namespace SuperX.Api.Controllers;
 
 [Route("api/clients")]
+[Authorize(Policy = Permission.ManageClients)]
 public sealed class ClientsController(ClientService clients) : ApiController
 {
     /// <summary>All clients, sorted by name.</summary>

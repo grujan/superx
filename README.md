@@ -7,6 +7,7 @@ clients, invoices, payments and credit notes. It's a learning project for the
 - [docs/domain.md](docs/domain.md): business rules, domain model and diagrams.
 - [docs/api.md](docs/api.md): the REST API, its error format and status codes.
 - [docs/database.md](docs/database.md): the PostgreSQL schema, how the domain maps to it, concurrency, migrations.
+- [docs/security.md](docs/security.md): sign-in, roles and permissions, rate limits, logging.
 - [docs/conventions.md](docs/conventions.md): coding conventions for the backend and the frontend.
 
 ## Run it
@@ -40,13 +41,19 @@ cd web && npm run check                # Prettier check and production build of 
 
 ## A tour
 
-1. **Shop › Catalog**: pick who you are shopping as (top right), add articles to the cart.
-2. **Shop › Cart**: place the order. Stock is reserved now.
-3. **Back office › Orders**: confirm it. Card clients (Ana, Marko) are charged at once; companies
-   (Acme, Globex) get an invoice with payment terms, within their credit limit.
+Every demo account has the password `Demo123!`. The sign-in page lists them in development.
+
+1. **Shop › Catalog**: browse without signing in. To buy, sign in as `ana@example.com` (pays by
+   card) or `billing@acme.example` (a company, pays invoices), or create your own account.
+2. **Cart**: place the order. Stock is reserved now.
+3. Sign in as `sales@superx.example`. **Back office › Orders**: confirm it. Card clients are
+   charged at once; companies get an invoice with payment terms, within their credit limit.
 4. **Back office › Invoices**: register a bank transfer, or credit some lines (with or without
    putting the goods back in stock). Card payments are refunded automatically.
-5. **Back office › Stock**: restock what runs low (MON-34-UW and WEBCAM-4K start low).
+5. Sign in as `warehouse@superx.example`: ship the order, and restock what runs low (MON-34-UW and
+   WEBCAM-4K start low). The warehouse sees orders but cannot confirm them or see invoices.
+6. Sign in as `admin@superx.example`: everything, plus **Users** to create staff accounts and
+   logins for companies, or lock someone out.
 
 ## Roadmap
 

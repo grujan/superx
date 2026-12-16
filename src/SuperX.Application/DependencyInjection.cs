@@ -7,6 +7,7 @@ using SuperX.Application.Clients;
 using SuperX.Application.Events;
 using SuperX.Application.Inventory;
 using SuperX.Application.Ordering;
+using SuperX.Application.Users;
 
 namespace SuperX.Application;
 
@@ -25,6 +26,8 @@ public static class DependencyInjection
         services.AddScoped<InventoryService>();
         services.AddScoped<BillingService>();
         services.AddScoped<PaymentProcessor>();
+        services.AddScoped<AuthService>();
+        services.AddScoped<UserService>();
 
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
 

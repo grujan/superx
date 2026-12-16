@@ -3,7 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Api } from '@/core/api';
 import { CartLine } from '@/core/models';
-import { Session } from '@/core/session';
+import { ShoppingCart } from '@/core/cart';
 import { Toasts, attempt } from '@/core/toasts';
 
 @Component({
@@ -17,7 +17,7 @@ import { Toasts, attempt } from '@/core/toasts';
       </div>
     </div>
 
-    @if (session.cart().lines.length) {
+    @if (shoppingCart.cart().lines.length) {
       <div class="card">
         <div class="table-wrap">
           <table class="table">
@@ -31,7 +31,7 @@ import { Toasts, attempt } from '@/core/toasts';
               </tr>
             </thead>
             <tbody>
-              @for (line of session.cart().lines; track line.articleId) {
+              @for (line of shoppingCart.cart().lines; track line.articleId) {
                 <tr>
                   <td>
                     <div>{{ line.name }}</div>
@@ -68,7 +68,7 @@ import { Toasts, attempt } from '@/core/toasts';
         <div class="summary">
           <div>
             <span class="muted">Total (excl. VAT)</span>
-            <strong class="total">{{ session.cart().total | currency: 'EUR' }}</strong>
+            <strong class="total">{{ shoppingCart.cart().total | currency: 'EUR' }}</strong>
           </div>
           <button
             type="button"
@@ -109,47 +109,38 @@ export class CartPage {
   readonly #api = inject(Api);
   readonly #toasts = inject(Toasts);
   readonly #router = inject(Router);
-  protected readonly session = inject(Session);
+  protected readonly shoppingCart = inject(ShoppingCart);
 
   protected readonly placing = signal(false);
 
   protected async changeQuantity(line: CartLine, event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     const quantity = input.valueAsNumber;
-    const clientId = this.session.clientId();
-    if (!clientId || !Number.isInteger(quantity) || quantity < 0) {
+    if (!Number.isInteger(quantity) || quantity < 0) {
       input.value = String(line.quantity);
       return;
     }
-    const cart = await attempt(() =>
-      this.#api.changeCartQuantity(clientId, line.articleId, quantity),
-    );
+    const cart = await attempt(() => this.#api.changeCartQuantity(line.articleId, quantity));
     if (cart) {
-      this.session.setCart(cart);
+      this.shoppingCart.set(cart);
     } else {
       input.value = String(line.quantity);
     }
   }
 
   protected async remove(line: CartLine): Promise<void> {
-    const clientId = this.session.clientId();
-    const cart =
-      clientId && (await attempt(() => this.#api.removeFromCart(clientId, line.articleId)));
+    const cart = await attempt(() => this.#api.removeFromCart(line.articleId));
     if (cart) {
-      this.session.setCart(cart);
+      this.shoppingCart.set(cart);
     }
   }
 
   protected async placeOrder(): Promise<void> {
-    const clientId = this.session.clientId();
-    if (!clientId) {
-      return;
-    }
     this.placing.set(true);
-    const order = await attempt(() => this.#api.checkout(clientId));
+    const order = await attempt(() => this.#api.checkout());
     this.placing.set(false);
     if (order) {
-      await this.session.refreshCart();
+      await this.shoppingCart.refresh();
       this.#toasts.success(`Order ${order.number} placed. We'll confirm it shortly.`);
       await this.#router.navigate(['/my/orders']);
     }
