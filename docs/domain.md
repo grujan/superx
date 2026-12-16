@@ -12,8 +12,9 @@ warehouse keeps stock, and billing issues invoices and credit notes.
 | **Warehouse** | Restocks articles, ships confirmed orders |
 | **Admin** | Everything, plus the catalog and user accounts |
 
-Roles map to fine-grained permissions (PR 4), for example `orders.confirm`, `stock.restock`,
-`creditnotes.issue`. Customers can only ever see their own data.
+Each role grants permissions such as `orders.process`, `orders.ship` or `billing.manage`; the API
+checks permissions, never roles (see [security.md](security.md)). A customer's login belongs to
+one client, and they can only ever see that client's data.
 
 ## Aggregates and relationships
 
@@ -25,6 +26,7 @@ erDiagram
     CATEGORY ||--o{ ARTICLE : contains
     ARTICLE ||--|| STOCK_ITEM : "stocked as"
     STOCK_ITEM ||--o{ STOCK_MOVEMENT : "audit trail"
+    CLIENT ||--o{ USER : "signs in as"
     CLIENT ||--o| CART : has
     CART ||--o{ CART_ITEM : holds
     CLIENT ||--o{ ORDER : places
@@ -106,7 +108,7 @@ src/
   SuperX.Domain/          entities, value objects, rules (no dependencies)
   SuperX.Application/     use cases (async services), DTOs, interfaces for persistence & gateways
   SuperX.Infrastructure/  EF Core + PostgreSQL, the in-memory store, fakes (SMTP + PDF later)
-  SuperX.Api/             ASP.NET Core controllers
+  SuperX.Api/             ASP.NET Core controllers, JWT sign-in, permission policies, Serilog
   SuperX.Demo/            KR1 console app running the main business flows (in memory)
 tests/
   SuperX.Domain.Tests/    unit tests for the business rules

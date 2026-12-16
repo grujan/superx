@@ -1,19 +1,32 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SuperX.Api.Security;
 using SuperX.Application.Catalog;
 using SuperX.Application.Contracts;
+using SuperX.Application.Users;
 
 namespace SuperX.Api.Controllers;
 
 [Route("api/articles")]
+[Authorize(Policy = Permission.ManageCatalog)]
 public sealed class ArticlesController(CatalogService catalog) : ApiController
 {
-    /// <summary>Searches the catalog. Filters by name/SKU and category; paged.</summary>
+    /// <summary>
+    /// Searches the catalog. Filters by name/SKU and category; paged. Open to everyone, but only
+    /// staff who manage the catalog or the stock see hidden articles.
+    /// </summary>
     [HttpGet]
-    public Task<PagedResult<ArticleDto>> Search([FromQuery] ArticleQuery query, CancellationToken ct) =>
-        catalog.SearchArticlesAsync(query, ct);
+    [AllowAnonymous]
+    public Task<PagedResult<ArticleDto>> Search([FromQuery] ArticleQuery query, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        var mayIncludeInactive = User.HasPermission(Permission.ManageCatalog) || User.HasPermission(Permission.ManageStock);
+        return catalog.SearchArticlesAsync(query with { IncludeInactive = query.IncludeInactive && mayIncludeInactive }, ct);
+    }
 
     /// <summary>One article, with its available stock.</summary>
     [HttpGet("{id:guid}")]
+    [AllowAnonymous]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<ArticleDto> Get(Guid id, CancellationToken ct) => catalog.GetArticleAsync(id, ct);
 

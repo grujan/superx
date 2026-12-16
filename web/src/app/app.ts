@@ -1,6 +1,7 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { Session } from '@/core/session';
+import { Auth, backOffice } from '@/core/auth';
+import { ShoppingCart } from '@/core/cart';
 import { ToastHost } from '@/shared/toast-host';
 
 @Component({
@@ -15,36 +16,38 @@ import { ToastHost } from '@/shared/toast-host';
           <div class="nav-group">
             <span class="nav-label">Shop</span>
             <a routerLink="/shop" routerLinkActive="active">Catalog</a>
-            <a routerLink="/cart" routerLinkActive="active">
-              Cart
-              @if (session.cartCount()) {
-                <span class="count">{{ session.cartCount() }}</span>
+            @if (auth.isCustomer()) {
+              <a routerLink="/cart" routerLinkActive="active">
+                Cart
+                @if (shoppingCart.count()) {
+                  <span class="count">{{ shoppingCart.count() }}</span>
+                }
+              </a>
+              <a routerLink="/my/orders" routerLinkActive="active">My orders</a>
+              <a routerLink="/my/invoices" routerLinkActive="active">My invoices</a>
+            }
+          </div>
+          @if (backOfficePages().length) {
+            <div class="nav-group">
+              <span class="nav-label">Back office</span>
+              @for (page of backOfficePages(); track page.path) {
+                <a [routerLink]="page.path" routerLinkActive="active">{{ page.label }}</a>
               }
-            </a>
-            <a routerLink="/my/orders" routerLinkActive="active">My orders</a>
-            <a routerLink="/my/invoices" routerLinkActive="active">My invoices</a>
-          </div>
-          <div class="nav-group">
-            <span class="nav-label">Back office</span>
-            <a routerLink="/admin/orders" routerLinkActive="active">Orders</a>
-            <a routerLink="/admin/invoices" routerLinkActive="active">Invoices</a>
-            <a routerLink="/admin/stock" routerLinkActive="active">Stock</a>
-            <a routerLink="/admin/clients" routerLinkActive="active">Clients</a>
-            <a routerLink="/admin/articles" routerLinkActive="active">Articles</a>
-          </div>
+            </div>
+          }
         </nav>
 
-        <!-- Replaced by the signed-in user once login arrives (PR 4). -->
-        <label class="acting-as">
-          <span>Shopping as</span>
-          <select class="input" (change)="onClientChange($event)">
-            @for (client of session.clients(); track client.id) {
-              <option [value]="client.id" [selected]="client.id === session.clientId()">
-                {{ client.name }}
-              </option>
-            }
-          </select>
-        </label>
+        @if (auth.user(); as user) {
+          <div class="account">
+            <span class="who">
+              <strong>{{ user.name }}</strong>
+              <span class="muted small">{{ user.role }}</span>
+            </span>
+            <button type="button" class="btn btn-sm" (click)="auth.signOut()">Sign out</button>
+          </div>
+        } @else {
+          <a class="btn btn-primary btn-sm" routerLink="/sign-in">Sign in</a>
+        }
       </div>
     </header>
 
@@ -133,15 +136,15 @@ import { ToastHost } from '@/shared/toast-host';
       line-height: 18px;
       text-align: center;
     }
-    .acting-as {
+    .account {
       display: flex;
       align-items: center;
-      gap: 8px;
-      color: var(--muted);
-      font-size: 13px;
+      gap: 12px;
     }
-    .acting-as select {
-      min-width: 180px;
+    .who {
+      display: grid;
+      text-align: right;
+      line-height: 1.2;
     }
     .content {
       max-width: 1240px;
@@ -150,14 +153,12 @@ import { ToastHost } from '@/shared/toast-host';
     }
   `,
 })
-export class App implements OnInit {
-  protected readonly session = inject(Session);
+export class App {
+  protected readonly auth = inject(Auth);
+  protected readonly shoppingCart = inject(ShoppingCart);
 
-  ngOnInit(): void {
-    void this.session.loadClients();
-  }
-
-  protected onClientChange(event: Event): void {
-    void this.session.select((event.target as HTMLSelectElement).value);
-  }
+  /** Only the back-office pages this user may open. */
+  protected readonly backOfficePages = computed(() =>
+    this.auth.user() ? backOffice.filter((page) => this.auth.can(page.permission)) : [],
+  );
 }

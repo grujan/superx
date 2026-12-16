@@ -1,8 +1,10 @@
+using SuperX.Application.Users;
 using SuperX.Domain.Billing;
 using SuperX.Domain.Catalog;
 using SuperX.Domain.Clients;
 using SuperX.Domain.Inventory;
 using SuperX.Domain.Ordering;
+using SuperX.Domain.Users;
 
 namespace SuperX.Application.Contracts;
 
@@ -192,3 +194,25 @@ public sealed record StockDto(Guid ArticleId, string Sku, int OnHand, int Reserv
 }
 
 public sealed record OverdueRemindersResult(int Sent);
+
+public sealed record UserDto(
+    Guid Id,
+    string Email,
+    string Name,
+    UserRole Role,
+    Guid? ClientId,
+    bool IsActive,
+    IReadOnlyList<string> Permissions)
+{
+    public static UserDto From(User user) => new(
+        user.Id,
+        user.Email.Value,
+        user.Name,
+        user.Role,
+        user.ClientId,
+        user.IsActive,
+        RolePermissions.Of(user.Role));
+}
+
+/// <summary>The signed-in user, and for a customer the client they shop for.</summary>
+public sealed record ProfileDto(UserDto User, ClientDto? Client);

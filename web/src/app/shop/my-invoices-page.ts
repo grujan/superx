@@ -1,8 +1,7 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { Api } from '@/core/api';
-import { CreditNote, Invoice, Paged } from '@/core/models';
-import { Session } from '@/core/session';
+import { Client, CreditNote, Invoice, Paged } from '@/core/models';
 import { attempt } from '@/core/toasts';
 import { Pager } from '@/shared/pager';
 import { StatusBadge } from '@/shared/status-badge';
@@ -14,13 +13,15 @@ import { StatusBadge } from '@/shared/status-badge';
     <div class="page-header">
       <div>
         <h1>My invoices</h1>
-        <p class="muted">
-          @if (session.client()?.paymentMethod === 'Card') {
-            Your card is charged when we confirm an order.
-          } @else {
-            Pay by bank transfer within {{ session.client()?.paymentTermDays }} days.
-          }
-        </p>
+        @if (client(); as client) {
+          <p class="muted">
+            @if (client.paymentMethod === 'Card') {
+              Your card is charged when we confirm an order.
+            } @else {
+              Pay by bank transfer within {{ client.paymentTermDays }} days.
+            }
+          </p>
+        }
       </div>
     </div>
 
@@ -105,32 +106,27 @@ import { StatusBadge } from '@/shared/status-badge';
     }
   `,
 })
-export class MyInvoicesPage {
+export class MyInvoicesPage implements OnInit {
   readonly #api = inject(Api);
-  protected readonly session = inject(Session);
 
+  protected readonly client = signal<Client | null>(null);
   protected readonly invoices = signal<Paged<Invoice> | null>(null);
   protected readonly creditNotes = signal<CreditNote[]>([]);
 
-  constructor() {
-    effect(() => {
-      this.session.clientId();
-      untracked(() => void this.load(1));
-    });
+  async ngOnInit(): Promise<void> {
+    void this.load(1);
+    const [profile, creditNotes] = await Promise.all([
+      attempt(() => this.#api.profile()),
+      attempt(() => this.#api.myCreditNotes()),
+    ]);
+    this.client.set(profile?.client ?? null);
+    this.creditNotes.set(creditNotes ?? []);
   }
 
   protected async load(page: number): Promise<void> {
-    const clientId = this.session.clientId();
-    if (!clientId) {
-      return;
-    }
-    const [invoices, creditNotes] = await Promise.all([
-      attempt(() => this.#api.invoices({ clientId, page, pageSize: 10 })),
-      attempt(() => this.#api.creditNotes({ clientId })),
-    ]);
-    if (clientId === this.session.clientId()) {
-      this.invoices.set(invoices ?? null);
-      this.creditNotes.set(creditNotes ?? []);
+    const invoices = await attempt(() => this.#api.myInvoices({ page, pageSize: 10 }));
+    if (invoices) {
+      this.invoices.set(invoices);
     }
   }
 }

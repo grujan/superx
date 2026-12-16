@@ -16,6 +16,7 @@ erDiagram
     categories ||--o{ articles : "category_id"
     articles ||--|| stock_items : "article_id"
     stock_items ||--o{ stock_movements : ""
+    clients ||--o{ users : "client_id (customers only)"
     clients ||--o| carts : "client_id"
     carts ||--o{ cart_items : ""
     clients ||--o{ orders : "client_id"

@@ -17,6 +17,10 @@ Short on purpose: this is a small learning app. Where a rule is missing, follow 
   `code`; `ApiExceptionHandler` maps them to problem details (see [api.md](api.md)). Never return an
   exception's message for an unexpected error.
 - **Async** all the way, with a `CancellationToken` passed through.
+- **Security**: every endpoint asks for a permission (`[Authorize(Policy = Permission.X)]`), never
+  a role; open endpoints say `[AllowAnonymous]`. Customer endpoints take the client from the token
+  (`User.ClientId()`), never from the route. Log with `[LoggerMessage]` methods; never log
+  passwords or tokens. See [security.md](security.md).
 - **Persistence**: one `IEntityTypeConfiguration` class per aggregate, covering its child entities;
   no EF attributes in the domain. Repository predicates use stored properties only, so they run in
   SQL. A model change ships with its migration (see [database.md](database.md)).
@@ -31,12 +35,15 @@ Short on purpose: this is a small learning app. Where a rule is missing, follow 
 - **Standalone components with inline templates and styles**, one component per file, the file
   named after what it is (`catalog-page.ts`, `pager.ts`). Global look in `src/styles.scss`.
 - **Signals for all state** (the app is zoneless): `signal`, `computed`, `linkedSignal`; `input()`
-  and `output()`, never the decorators. `effect()` only for side effects such as reloading on a
-  change of client, never for derived state.
+  and `output()`, never the decorators. `effect()` only for side effects such as loading the cart
+  when a customer signs in, never for derived state.
 - **`inject()`**, not constructor parameters. Members a template does not use are `#private`.
 - **HTTP** goes through `core/api.ts` and returns promises (`firstValueFrom`); no `.subscribe()`.
   The `problemInterceptor` shows every error as a toast, so pages call `attempt()` or `succeeded()`
   and only handle the success path.
+- **Auth**: `core/auth.ts` holds the signed-in user; the auth interceptor adds the token and signs
+  out on a 401. Guard routes with `customerGuard` or `permissionGuard(...)` and hide what a user
+  may not do with `auth.can(...)`; the API still checks everything.
 - **Imports** across folders use the `@/` alias (`@/core/api`).
 - **Naming**: module-level constants in camelCase (`pageSize`), no `SCREAMING_CASE`.
 - **Templates**: `@if` / `@for`, not `*ngIf` / `*ngFor`; every `<button>` has a `type`; a control

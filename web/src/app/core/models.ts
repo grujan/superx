@@ -196,3 +196,52 @@ export interface CreditNoteRequest {
   reason: string;
   returnToStock: boolean;
 }
+
+export type Role = 'Customer' | 'Sales' | 'Warehouse' | 'Admin';
+
+/** Mirrors SuperX.Application.Users.Permission. */
+export type Permission =
+  | 'catalog.manage'
+  | 'clients.manage'
+  | 'orders.view'
+  | 'orders.process'
+  | 'orders.ship'
+  | 'stock.manage'
+  | 'billing.manage'
+  | 'users.manage';
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  role: Role;
+  clientId: string | null;
+  isActive: boolean;
+  permissions: Permission[];
+}
+
+export interface Profile {
+  user: User;
+  client: Client | null;
+}
+
+export interface SignInResponse {
+  accessToken: string;
+  expiresAt: string;
+  user: User;
+}
+
+export interface RegisterCustomer {
+  name: string;
+  email: string;
+  password: string;
+  address: Address;
+}
+
+export interface CreateUser {
+  name: string;
+  email: string;
+  password: string;
+  role: Role;
+  clientId: string | null;
+}

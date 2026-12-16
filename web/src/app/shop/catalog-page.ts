@@ -1,8 +1,10 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { Api } from '@/core/api';
 import { Article, Category, Paged } from '@/core/models';
-import { Session } from '@/core/session';
+import { Auth } from '@/core/auth';
+import { ShoppingCart } from '@/core/cart';
 import { Toasts, attempt } from '@/core/toasts';
 import { Pager } from '@/shared/pager';
 
@@ -76,7 +78,7 @@ const pageSize = 12;
                 <button
                   type="button"
                   class="btn btn-primary"
-                  [disabled]="article.available === 0 || !session.clientId()"
+                  [disabled]="article.available === 0 || auth.isStaff()"
                   (click)="addToCart(article)"
                 >
                   Add to cart
@@ -141,7 +143,9 @@ const pageSize = 12;
 export class CatalogPage implements OnInit, OnDestroy {
   readonly #api = inject(Api);
   readonly #toasts = inject(Toasts);
-  protected readonly session = inject(Session);
+  protected readonly auth = inject(Auth);
+  readonly #cart = inject(ShoppingCart);
+  readonly #router = inject(Router);
 
   protected readonly categories = signal<Category[]>([]);
   protected readonly result = signal<Paged<Article> | null>(null);
@@ -205,14 +209,16 @@ export class CatalogPage implements OnInit, OnDestroy {
     }
   }
 
+  /** Anyone may browse; buying needs a customer account, so guests are asked to sign in first. */
   protected async addToCart(article: Article): Promise<void> {
-    const clientId = this.session.clientId();
-    if (!clientId) {
+    if (!this.auth.user()) {
+      this.#toasts.success('Sign in or create an account to start shopping.');
+      await this.#router.navigate(['/sign-in'], { queryParams: { returnUrl: '/shop' } });
       return;
     }
-    const cart = await attempt(() => this.#api.addToCart(clientId, article.id, 1));
+    const cart = await attempt(() => this.#api.addToCart(article.id, 1));
     if (cart) {
-      this.session.setCart(cart);
+      this.#cart.set(cart);
       this.#toasts.success(`${article.name} added to the cart.`);
     }
   }

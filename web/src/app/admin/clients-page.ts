@@ -1,9 +1,8 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { Api } from '@/core/api';
 import { Client } from '@/core/models';
-import { Session } from '@/core/session';
-import { Toasts, succeeded } from '@/core/toasts';
+import { Toasts, attempt, succeeded } from '@/core/toasts';
 import { RegisterClientForm } from '@/admin/register-client-form';
 import { StatusBadge } from '@/shared/status-badge';
 
@@ -41,7 +40,7 @@ import { StatusBadge } from '@/shared/status-badge';
           </tr>
         </thead>
         <tbody>
-          @for (client of session.clients(); track client.id) {
+          @for (client of clients(); track client.id) {
             <tr>
               <td>
                 <div>{{ client.name }}</div>
@@ -92,17 +91,25 @@ import { StatusBadge } from '@/shared/status-badge';
     }
   `,
 })
-export class ClientsPage {
+export class ClientsPage implements OnInit {
   readonly #api = inject(Api);
   readonly #toasts = inject(Toasts);
-  protected readonly session = inject(Session);
+  protected readonly clients = signal<Client[]>([]);
 
   protected readonly registering = signal(false);
+
+  async ngOnInit(): Promise<void> {
+    await this.load();
+  }
+
+  protected async load(): Promise<void> {
+    this.clients.set((await attempt(() => this.#api.clients())) ?? []);
+  }
 
   protected async onRegistered(client: Client): Promise<void> {
     this.registering.set(false);
     this.#toasts.success(`${client.name} registered.`);
-    await this.session.loadClients();
+    await this.load();
   }
 
   protected async block(client: Client): Promise<void> {
@@ -114,14 +121,14 @@ export class ClientsPage {
     }
     if (await succeeded(() => this.#api.block(client.id, reason.trim()))) {
       this.#toasts.success(`${client.name} blocked.`);
-      await this.session.loadClients();
+      await this.load();
     }
   }
 
   protected async unblock(client: Client): Promise<void> {
     if (await succeeded(() => this.#api.unblock(client.id))) {
       this.#toasts.success(`${client.name} unblocked.`);
-      await this.session.loadClients();
+      await this.load();
     }
   }
 }

@@ -8,6 +8,7 @@ import {
   Client,
   ConfirmOrderResult,
   CreateArticle,
+  CreateUser,
   CreditNote,
   CreditNoteRequest,
   Invoice,
@@ -15,8 +16,12 @@ import {
   Order,
   OrderStatus,
   Paged,
+  Profile,
   RegisterClient,
+  RegisterCustomer,
+  SignInResponse,
   Stock,
+  User,
 } from '@/core/models';
 
 type Params = Record<string, string | number | boolean | null | undefined>;
@@ -47,16 +52,30 @@ export class Api {
   block = (id: string, reason: string) => this.#post<void>(`/api/clients/${id}/block`, { reason });
   unblock = (id: string) => this.#post<void>(`/api/clients/${id}/unblock`);
 
-  cart = (clientId: string) => this.#get<Cart>(`/api/clients/${clientId}/cart`);
-  addToCart = (clientId: string, articleId: string, quantity: number) =>
-    this.#post<Cart>(`/api/clients/${clientId}/cart/items`, { articleId, quantity });
-  changeCartQuantity = (clientId: string, articleId: string, quantity: number) =>
-    this.#send(
-      this.#http.put<Cart>(`/api/clients/${clientId}/cart/items/${articleId}`, { quantity }),
-    );
-  removeFromCart = (clientId: string, articleId: string) =>
-    this.#send(this.#http.delete<Cart>(`/api/clients/${clientId}/cart/items/${articleId}`));
-  checkout = (clientId: string) => this.#post<Order>(`/api/clients/${clientId}/cart/checkout`);
+  signIn = (email: string, password: string) =>
+    this.#post<SignInResponse>('/api/auth/login', { email, password });
+  register = (body: RegisterCustomer) => this.#post<SignInResponse>('/api/auth/register', body);
+
+  // The signed-in customer: the API takes the client from the token.
+  profile = () => this.#get<Profile>('/api/me');
+  myOrders = (query: { page?: number; pageSize?: number }) =>
+    this.#get<Paged<Order>>('/api/me/orders', query);
+  myInvoices = (query: { page?: number; pageSize?: number }) =>
+    this.#get<Paged<Invoice>>('/api/me/invoices', query);
+  myCreditNotes = () => this.#get<CreditNote[]>('/api/me/credit-notes');
+  cart = () => this.#get<Cart>('/api/me/cart');
+  addToCart = (articleId: string, quantity: number) =>
+    this.#post<Cart>('/api/me/cart/items', { articleId, quantity });
+  changeCartQuantity = (articleId: string, quantity: number) =>
+    this.#send(this.#http.put<Cart>(`/api/me/cart/items/${articleId}`, { quantity }));
+  removeFromCart = (articleId: string) =>
+    this.#send(this.#http.delete<Cart>(`/api/me/cart/items/${articleId}`));
+  checkout = () => this.#post<Order>('/api/me/cart/checkout');
+
+  users = () => this.#get<User[]>('/api/users');
+  createUser = (body: CreateUser) => this.#post<User>('/api/users', body);
+  setUserActive = (id: string, active: boolean) =>
+    this.#post<User>(`/api/users/${id}/${active ? 'activate' : 'deactivate'}`);
 
   orders = (query: {
     status?: OrderStatus | null;

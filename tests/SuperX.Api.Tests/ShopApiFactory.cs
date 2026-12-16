@@ -26,6 +26,10 @@ public sealed class ShopApiFactory : WebApplicationFactory<Program>, IAsyncLifet
         builder.UseSetting("ConnectionStrings:Shop", _database.GetConnectionString());
         builder.UseSetting("Database:MigrateOnStartup", "true");
         builder.UseSetting("DemoData:Seed", "true");
+
+        // Every test signs in from the same address; only SecurityTests checks the limits.
+        builder.UseSetting("RateLimiting:AuthPerMinute", "10000");
+        builder.UseSetting("RateLimiting:RequestsPerMinute", "100000");
     }
 }
 
