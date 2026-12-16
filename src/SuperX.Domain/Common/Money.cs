@@ -24,8 +24,15 @@ public readonly record struct Money
         _currency = currency.Trim().ToUpperInvariant();
     }
 
-    public decimal Amount { get; }
-    public string Currency => _currency ?? DefaultCurrency;
+    // The private init accessors are for EF Core, which maps only properties it can set.
+    public decimal Amount { get; private init; }
+
+    public string Currency
+    {
+        get => _currency ?? DefaultCurrency;
+        private init => _currency = value;
+    }
+
     public bool IsZero => Amount == 0m;
     public bool IsPositive => Amount > 0m;
     public bool IsNegative => Amount < 0m;

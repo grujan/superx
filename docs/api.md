@@ -62,6 +62,7 @@ Every error is an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem det
 | 400 | The request is malformed; `errors` lists the failing fields | |
 | 404 | The resource does not exist | `not_found` |
 | 409 | It conflicts with the current state, e.g. confirming twice or a duplicate name | `order.invalid_status`, `conflict` |
+| 409 | Someone else changed the same data first; reload and try again | `concurrency_conflict` |
 | 422 | A business rule says no | `stock.insufficient`, `client.credit_limit_exceeded` |
 | 500 | Anything unexpected; the details are logged, never returned | `internal_error` |
 

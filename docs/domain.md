@@ -105,10 +105,12 @@ undoes the business change.
 src/
   SuperX.Domain/          entities, value objects, rules (no dependencies)
   SuperX.Application/     use cases (async services), DTOs, interfaces for persistence & gateways
-  SuperX.Infrastructure/  implementations: in-memory store now, EF Core + SMTP + PDF later
-  SuperX.Demo/            KR1 console app running the main business flows
+  SuperX.Infrastructure/  EF Core + PostgreSQL, the in-memory store, fakes (SMTP + PDF later)
+  SuperX.Api/             ASP.NET Core controllers
+  SuperX.Demo/            KR1 console app running the main business flows (in memory)
 tests/
   SuperX.Domain.Tests/    unit tests for the business rules
+  SuperX.Api.Tests/       the API and the database, on PostgreSQL in Docker (Testcontainers)
 ```
 
 Dependencies point inward: Infrastructure → Application → Domain.

@@ -7,7 +7,7 @@ namespace SuperX.Domain.Common;
 /// </summary>
 public abstract class DocumentLine : Entity
 {
-    // For the ORM (EF Core, from PR 3).
+    // For EF Core, which creates the object and then fills in the stored values.
     protected DocumentLine()
     {
         Sku = string.Empty;

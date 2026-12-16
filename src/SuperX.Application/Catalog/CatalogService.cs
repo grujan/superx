@@ -55,18 +55,19 @@ public sealed class CatalogService(
         var includeInactive = query.IncludeInactive;
         var categoryId = query.CategoryId;
 
-        // Written so EF Core can translate it to SQL in PR 3 (ToLower + Contains → LIKE).
-        var matches = await articles.ListAsync(
+        // ToLower + Contains becomes LOWER(name) LIKE '%term%' in SQL.
+        var page = await articles.PageAsync(
             a => (includeInactive || a.IsActive)
                 && (categoryId == null || a.CategoryId == categoryId)
                 && (term == null || a.Name.ToLower().Contains(term) || a.Sku.ToLower().Contains(term)),
+            a => a.Name,
+            descending: false,
+            query.Page,
+            query.PageSize,
             ct);
 
-        var available = await AvailabilityAsync(matches.Select(a => a.Id), ct);
-        return matches
-            .OrderBy(a => a.Name)
-            .Select(a => ArticleDto.From(a, available.GetValueOrDefault(a.Id)))
-            .ToPagedResult(query.Page, query.PageSize);
+        var available = await AvailabilityAsync(page.Items.Select(a => a.Id), ct);
+        return page.Map(a => ArticleDto.From(a, available.GetValueOrDefault(a.Id)));
     }
 
     public async Task<ArticleDto> GetArticleAsync(Guid articleId, CancellationToken ct = default)

@@ -18,7 +18,7 @@ internal sealed partial class ApiExceptionHandler(
         var (status, title, code) = exception switch
         {
             NotFoundException => (StatusCodes.Status404NotFound, "Not found", "not_found"),
-            ConflictException => (StatusCodes.Status409Conflict, "Conflict", "conflict"),
+            ConflictException e => (StatusCodes.Status409Conflict, "Conflict", e.Code),
             InvalidStatusTransitionException e => (StatusCodes.Status409Conflict, "Invalid state", e.Code),
             DomainException e => (StatusCodes.Status422UnprocessableEntity, "Business rule violated", e.Code),
             _ => (StatusCodes.Status500InternalServerError, "Unexpected error", "internal_error"),

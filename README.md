@@ -6,14 +6,19 @@ clients, invoices, payments and credit notes. It's a learning project for the
 
 - [docs/domain.md](docs/domain.md): business rules, domain model and diagrams.
 - [docs/api.md](docs/api.md): the REST API, its error format and status codes.
+- [docs/database.md](docs/database.md): the PostgreSQL schema, how the domain maps to it, concurrency, migrations.
 - [docs/conventions.md](docs/conventions.md): coding conventions for the backend and the frontend.
 
 ## Run it
 
-Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download) and [Node.js 22+](https://nodejs.org).
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download), [Node.js 22+](https://nodejs.org)
+and Docker.
 
 ```bash
-# API with demo data on http://localhost:5080 (Swagger UI at /swagger)
+# PostgreSQL on localhost:5432
+docker compose up -d
+
+# API on http://localhost:5080 (Swagger UI at /swagger); creates the tables and demo data on first run
 dotnet run --project src/SuperX.Api --launch-profile http
 
 # Web app on http://localhost:4200 (proxies /api to the API), in a second terminal
@@ -22,12 +27,13 @@ npm install
 npm start
 ```
 
-The data lives in memory until PR 3, so every API restart starts again from the demo data.
+The data survives restarts. `docker compose down -v` deletes it, and the next start seeds the
+demo data again.
 
 Other commands:
 
 ```bash
-dotnet test                            # domain unit tests and API integration tests
+dotnet test                            # domain unit tests; API tests on PostgreSQL in Docker
 dotnet run --project src/SuperX.Demo   # console walkthrough of the business flows (PR 1)
 cd web && npm run check                # Prettier check and production build of the web app
 ```
@@ -48,7 +54,7 @@ cd web && npm run check                # Prettier check and production build of 
 |---|---|---|
 | 1 | C# concepts, small app | Domain model, async application services, in-memory store, console demo, unit tests |
 | 2 | REST API with ASP.NET Core | Controllers, DTO validation, ProblemDetails errors, paging, OpenAPI + Swagger UI, integration tests; Angular shop and back office |
-| 3 | EF Core, real-world domain | PostgreSQL, relationships, migrations, owned and complex types, concurrency |
+| 3 | EF Core, real-world domain | PostgreSQL, relationships, migrations, complex types and value converters, optimistic concurrency, paging in SQL |
 | 4 | Security, errors, logging | JWT, roles and permissions, Serilog, rate limiting; Angular login |
 | 5 | Invoices and email | Invoice and credit note PDFs, emails through a background queue, Mailpit |
 | 6 | Clean code and coverage | Unit and integration tests (Testcontainers), coverage report |

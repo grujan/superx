@@ -25,7 +25,7 @@ public sealed class InventoryService(IRepository<StockItem> stock, IUnitOfWork u
     }
 
     /// <summary>
-    /// Yields the stock report row by row. With EF Core (PR 3) the rows stream from the database
+    /// Yields the stock report row by row. The rows stream from the database
     /// reader, so a huge report never has to fit in memory at once.
     /// </summary>
     public async IAsyncEnumerable<StockDto> StreamReportAsync([EnumeratorCancellation] CancellationToken ct = default)

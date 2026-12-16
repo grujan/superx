@@ -2,14 +2,15 @@ using System.Collections.Concurrent;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using SuperX.Application.Abstractions;
+using SuperX.Application.Contracts;
 using SuperX.Application.Events;
 using SuperX.Domain.Common;
 
 namespace SuperX.Infrastructure.InMemory;
 
 /// <summary>
-/// Holds every aggregate in memory for the life of the process. Stand-in for a database until
-/// EF Core arrives in PR 3. Aggregates are stored by reference, so changes are visible
+/// Holds every aggregate in memory for the life of the process; the console demo uses it so it
+/// runs without a database. Aggregates are stored by reference, so changes are visible
 /// immediately; there are no transactions or rollbacks.
 /// </summary>
 public sealed class InMemoryStore
@@ -36,6 +37,25 @@ public sealed class InMemoryRepository<T>(InMemoryStore store) : IRepository<T>
 
     public Task<IReadOnlyList<T>> ListAsync(Expression<Func<T, bool>>? predicate = null, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<T>>([.. Filter(predicate)]);
+
+    public Task<PagedResult<T>> PageAsync<TKey>(
+        Expression<Func<T, bool>>? predicate,
+        Expression<Func<T, TKey>> orderBy,
+        bool descending,
+        int page,
+        int pageSize,
+        CancellationToken ct = default)
+    {
+        var (current, size) = Paging.Normalize(page, pageSize);
+        var matches = Filter(predicate).AsQueryable();
+        var ordered = descending ? matches.OrderByDescending(orderBy) : matches.OrderBy(orderBy);
+
+        return Task.FromResult(new PagedResult<T>(
+            [.. ordered.ThenBy(a => a.Id).Skip((current - 1) * size).Take(size)],
+            current,
+            size,
+            matches.Count()));
+    }
 
     public async IAsyncEnumerable<T> StreamAsync(
         Expression<Func<T, bool>>? predicate = null,

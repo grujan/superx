@@ -17,6 +17,9 @@ Short on purpose: this is a small learning app. Where a rule is missing, follow 
   `code`; `ApiExceptionHandler` maps them to problem details (see [api.md](api.md)). Never return an
   exception's message for an unexpected error.
 - **Async** all the way, with a `CancellationToken` passed through.
+- **Persistence**: one `IEntityTypeConfiguration` class per aggregate, covering its child entities;
+  no EF attributes in the domain. Repository predicates use stored properties only, so they run in
+  SQL. A model change ships with its migration (see [database.md](database.md)).
 - **Formatting**: `dotnet format` must leave nothing to change (`dotnet format --verify-no-changes`).
   Warnings are errors.
 - **Tests**: a class per production class (`OrderTests`); method names read as a sentence about the

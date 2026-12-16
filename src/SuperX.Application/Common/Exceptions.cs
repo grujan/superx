@@ -8,5 +8,12 @@ public sealed class NotFoundException(string entity, object key)
     public object Key { get; } = key;
 }
 
-/// <summary>The request clashes with existing data, for example a duplicate SKU. The API maps this to 409.</summary>
-public sealed class ConflictException(string message) : Exception(message);
+/// <summary>
+/// The request clashes with existing data, for example a duplicate SKU, or with a change someone
+/// else saved first. The API maps this to 409 with <see cref="Code"/>.
+/// </summary>
+public sealed class ConflictException(string message, string code = "conflict", Exception? innerException = null)
+    : Exception(message, innerException)
+{
+    public string Code { get; } = code;
+}
