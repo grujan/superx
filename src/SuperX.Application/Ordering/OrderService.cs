@@ -29,17 +29,18 @@ public sealed class OrderService(
         int pageSize = 20,
         CancellationToken ct = default)
     {
-        var list = await orders.ListAsync(
+        var result = await orders.PageAsync(
             o => (status == null || o.Status == status) && (clientId == null || o.ClientId == clientId),
+            o => o.PlacedAt,
+            descending: true,
+            page,
+            pageSize,
             ct);
 
-        var clientIds = list.Select(o => o.ClientId).Distinct().ToList();
+        var clientIds = result.Items.Select(o => o.ClientId).Distinct().ToList();
         var names = (await clients.ListAsync(c => clientIds.Contains(c.Id), ct)).ToDictionary(c => c.Id, c => c.Name);
 
-        return list
-            .OrderByDescending(o => o.PlacedAt)
-            .Select(o => OrderDto.From(o, names.GetValueOrDefault(o.ClientId, "?")))
-            .ToPagedResult(page, pageSize);
+        return result.Map(o => OrderDto.From(o, names.GetValueOrDefault(o.ClientId, "?")));
     }
 
     public async Task<OrderDto> GetAsync(Guid orderId, CancellationToken ct = default)

@@ -1,0 +1,22 @@
+# Services for local development. Start with: docker compose up -d
+# The credentials are for a throwaway local database only.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: superx
+      POSTGRES_USER: superx
+      POSTGRES_PASSWORD: superx
+    ports:
+      - "5432:5432"
+    volumes:
+      # PostgreSQL 18 images keep their data in a versioned folder under this path.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U superx -d superx"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

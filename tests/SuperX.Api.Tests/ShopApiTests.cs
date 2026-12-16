@@ -1,14 +1,13 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
-
 using SuperX.Application.Contracts;
 using SuperX.Domain.Billing;
 using SuperX.Domain.Ordering;
 
 namespace SuperX.Api.Tests;
 
-public class ShopApiTests(WebApplicationFactory<Program> factory) : ApiTestBase(factory)
+[Collection(nameof(ShopApiCollection))]
+public class ShopApiTests(ShopApiFactory factory) : ApiTestBase(factory)
 {
     [Fact]
     public async Task Catalog_search_is_paged()

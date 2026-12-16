@@ -11,10 +11,11 @@ public sealed record Address
         Country = Ensure.NotEmpty(country, "Country", 100);
     }
 
-    public string Street { get; }
-    public string City { get; }
-    public string PostalCode { get; }
-    public string Country { get; }
+    // The private init accessors are for EF Core, which maps only properties it can set.
+    public string Street { get; private init; }
+    public string City { get; private init; }
+    public string PostalCode { get; private init; }
+    public string Country { get; private init; }
 
     public override string ToString() => $"{Street}, {PostalCode} {City}, {Country}";
 }

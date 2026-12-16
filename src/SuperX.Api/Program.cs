@@ -7,7 +7,7 @@ using SuperX.Infrastructure.Seeding;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();
-builder.Services.AddInMemoryInfrastructure();
+builder.Services.AddPostgresInfrastructure();
 
 builder.Services
     .AddControllers()
@@ -37,6 +37,13 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapControllers();
+
+// Convenient while developing. A production deployment migrates the database as a separate
+// step, before the new version of the app starts.
+if (app.Configuration.GetValue("Database:MigrateOnStartup", defaultValue: false))
+{
+    await app.Services.MigrateDatabaseAsync();
+}
 
 if (app.Configuration.GetValue("DemoData:Seed", defaultValue: false))
 {

@@ -28,15 +28,22 @@ public sealed class BillingService(
         CancellationToken ct = default)
     {
         var now = time.GetUtcNow();
-        var list = await invoices.ListAsync(
-            i => (clientId == null || i.ClientId == clientId) && (status == null || i.Status == status),
+        var today = DateOnly.FromDateTime(now.UtcDateTime);
+
+        // Invoice.IsOverdue in a form SQL can run: an Issued or PartiallyPaid invoice still has
+        // an amount due.
+        var result = await invoices.PageAsync(
+            i => (clientId == null || i.ClientId == clientId)
+                && (status == null || i.Status == status)
+                && (!overdueOnly
+                    || ((i.Status == InvoiceStatus.Issued || i.Status == InvoiceStatus.PartiallyPaid) && i.DueDate < today)),
+            i => i.IssuedAt,
+            descending: true,
+            page,
+            pageSize,
             ct);
 
-        return list
-            .Where(i => !overdueOnly || i.IsOverdue(now))
-            .OrderByDescending(i => i.IssuedAt)
-            .Select(i => InvoiceDto.From(i, now))
-            .ToPagedResult(page, pageSize);
+        return result.Map(i => InvoiceDto.From(i, now));
     }
 
     public async Task<InvoiceDto> GetInvoiceAsync(Guid invoiceId, CancellationToken ct = default) =>

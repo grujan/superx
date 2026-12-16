@@ -1,17 +1,15 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.Mvc.Testing;
-
 using SuperX.Application.Contracts;
 
 namespace SuperX.Api.Tests;
 
 /// <summary>
-/// Runs the real API in memory (no network, no ports) with the seeded demo data. Each test
+/// Base for tests that call the API over HTTP, on the seeded demo data. Each test
 /// registers its own client, so tests sharing one server don't affect each other.
 /// </summary>
-public abstract class ApiTestBase(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public abstract class ApiTestBase(ShopApiFactory factory)
 {
     protected static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
