@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: superx
       POSTGRES_USER: superx
-      POSTGRES_PASSWORD: superx
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-superx}
     ports:
       - "5432:5432"
     volumes:

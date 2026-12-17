@@ -1,5 +1,7 @@
 ﻿# SuperX
 
+[![CI](https://github.com/grujan/superx/actions/workflows/ci.yml/badge.svg)](https://github.com/grujan/superx/actions/workflows/ci.yml)
+
 A small shop and back office built with .NET 10 and Angular: catalog, stock, cart, orders,
 clients, invoices, payments and credit notes. It's a learning project for the
 *Fullstack Engineer: .NET Developer* learning path, delivered one key result per pull request.
@@ -10,6 +12,7 @@ clients, invoices, payments and credit notes. It's a learning project for the
 - [docs/security.md](docs/security.md): sign-in, roles and permissions, rate limits, logging.
 - [docs/pdf-and-email.md](docs/pdf-and-email.md): invoice and credit note PDFs, the emails the shop sends, Mailpit.
 - [docs/testing.md](docs/testing.md): the three test levels, how to run them, code coverage.
+- [docs/docker.md](docs/docker.md): the Docker images, running the whole stack in containers, health checks, CI.
 - [docs/conventions.md](docs/conventions.md): coding conventions for the backend and the frontend.
 
 ## Run it
@@ -32,6 +35,16 @@ npm start
 
 The data survives restarts. `docker compose down -v` deletes it, and the next start seeds the
 demo data again.
+
+### Or everything in Docker
+
+The API and the web app as production images, next to the database and Mailpit (see
+[docs/docker.md](docs/docker.md)):
+
+```bash
+echo "JWT_SIGNING_KEY=$(openssl rand -base64 48)" > .env   # once: the token signing secret
+docker compose -f compose.app.yaml up -d --build --wait    # the shop on http://localhost:8080
+```
 
 Other commands:
 
@@ -70,4 +83,4 @@ Every demo account has the password `Demo123!`. The sign-in page lists them in d
 | 4 | Security, errors, logging | JWT, roles and permissions, Serilog, rate limiting; Angular login |
 | 5 | Invoices and email | Invoice and credit note PDFs (QuestPDF), emails with attachments (MailKit), Mailpit |
 | 6 | Clean code and coverage | Application tests on the in-memory store, more API tests, stricter analyzers, coverage report and minimum (96.8% lines) |
-| 7 | Docker, production ready | Multi-stage images, docker compose (API, DB, web, Mailpit), health checks, CI |
+| 7 | Docker, production ready | Multi-stage non-root images, docker compose for the whole stack with a migration step, health checks, secrets from the environment, GitHub Actions CI with a smoke test |

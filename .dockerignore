@@ -1,0 +1,16 @@
+# The API image needs src/ and the build settings in the root; keep everything else out of the
+# build context. The web image has its own context and .dockerignore in web/.
+**/bin/
+**/obj/
+**/TestResults/
+.git/
+.claude/
+.github/
+.vs/
+.vscode/
+docs/
+scripts/
+tests/
+web/
+src/SuperX.Demo/
+*.md

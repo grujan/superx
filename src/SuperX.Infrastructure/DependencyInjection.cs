@@ -30,6 +30,9 @@ public static class DependencyInjection
                 npgsql => npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery))
             .UseSnakeCaseNamingConvention());
 
+        // The readiness probe: the app is ready when it can reach its database.
+        services.AddHealthChecks().AddDbContextCheck<ShopDbContext>("database");
+
         services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
         services.AddScoped<IDocumentNumberGenerator, EfDocumentNumberGenerator>();

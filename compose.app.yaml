@@ -1,0 +1,60 @@
+# The whole shop in containers, built from this repository: the database and Mailpit from
+# compose.yaml, then a one-off migration, the API and the web app. See docs/docker.md.
+#
+#   export JWT_SIGNING_KEY="$(openssl rand -base64 48)"   # or put it in a .env file next to this one
+#   docker compose -f compose.app.yaml up -d --build --wait
+#
+# Then open http://localhost:8080 (the shop) and http://localhost:8025 (the emails).
+include:
+  - compose.yaml
+
+# Settings the migration and the API share. Secrets come from the environment, never from this file.
+x-api: &api
+  build:
+    context: .
+    dockerfile: src/SuperX.Api/Dockerfile
+  image: superx-api
+  environment: &api-environment
+    # No Kerberos in the runtime image, so don't try GSS encryption (it only logs an error).
+    ConnectionStrings__Shop: Host=db;Database=superx;Username=superx;Password=${POSTGRES_PASSWORD:-superx};GSS Encryption Mode=Disable
+
+services:
+  # Brings the database schema up to date and adds the demo data, then exits. The API starts only
+  # after it succeeded, so two API instances never race to migrate.
+  migrate:
+    <<: *api
+    command: ["migrate"]
+    environment:
+      <<: *api-environment
+      DemoData__Seed: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *api
+    environment:
+      <<: *api-environment
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY to a random secret of at least 32 characters}
+      Smtp__Host: mail
+      Smtp__Port: "1025"
+      DemoData__Seed: "false"
+      # Trust X-Forwarded-For from nginx, so rate limits are per browser, not one for everybody.
+      # Safe only because nothing but nginx can reach the API: it publishes no port.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      mail:
+        condition: service_started
+    restart: unless-stopped
+
+  web:
+    build: web
+    image: superx-web
+    ports:
+      - "8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

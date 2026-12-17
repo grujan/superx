@@ -7,11 +7,11 @@ level where they live, and the level above checks only that the parts are wired 
 |---|---|---|---|
 | `SuperX.Domain.Tests` | 53 | The aggregates on their own: no mocks, no I/O. | < 1 s |
 | `SuperX.Application.Tests` | 36 | The application services and event handlers on the in-memory store, with a fake clock, a fake card gateway and a mailbox that keeps what was sent. | ~2 s |
-| `SuperX.Api.Tests` | 34 | The real API in memory (`WebApplicationFactory`) on PostgreSQL and Mailpit in Docker (Testcontainers): routes, status codes, permissions, SQL and the emails. | ~20 s |
+| `SuperX.Api.Tests` | 36 | The real API in memory (`WebApplicationFactory`) on PostgreSQL and Mailpit in Docker (Testcontainers): routes, status codes, permissions, health checks, SQL and the emails. | ~20 s |
 
 ```text
          ┌───────────┐  HTTP, JSON, permissions, EF Core + PostgreSQL, SMTP
-         │    API    │  34 tests, Docker
+         │    API    │  36 tests, Docker
        ┌─┴───────────┴─┐  use cases: checkout, billing, emails, PDFs, time
        │  Application  │  36 tests, in memory
      ┌─┴───────────────┴─┐  rules: money, stock, order and invoice states
