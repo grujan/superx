@@ -25,6 +25,7 @@ public static class DependencyInjection
         services.AddScoped<OrderService>();
         services.AddScoped<InventoryService>();
         services.AddScoped<BillingService>();
+        services.AddScoped<BillingDocuments>();
         services.AddScoped<PaymentProcessor>();
         services.AddScoped<AuthService>();
         services.AddScoped<UserService>();

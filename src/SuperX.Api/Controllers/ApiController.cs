@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using SuperX.Application.Abstractions;
 
 namespace SuperX.Api.Controllers;
 
@@ -8,4 +9,12 @@ namespace SuperX.Api.Controllers;
 /// </summary>
 [ApiController]
 [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-public abstract class ApiController : ControllerBase;
+public abstract class ApiController : ControllerBase
+{
+    /// <summary>Sends a generated file as a download, under its own file name.</summary>
+    protected FileContentResult Download(DocumentFile file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        return File(file.Content, file.ContentType, file.FileName);
+    }
+}

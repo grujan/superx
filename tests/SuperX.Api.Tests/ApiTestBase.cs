@@ -28,7 +28,7 @@ public abstract class ApiTestBase(ShopApiFactory factory)
     protected HttpClient Http { get; } = factory.CreateClient();
 
     /// <summary>A signed-in customer and the client they shop for.</summary>
-    protected sealed record Customer(HttpClient Http, Guid UserId, Guid ClientId);
+    protected sealed record Customer(HttpClient Http, Guid UserId, Guid ClientId, string Email);
 
     protected async Task<HttpResponseMessage> SignInResponseAsync(string email, string password) =>
         await Http.PostAsJsonAsync("/api/auth/login", new SignInRequest(email, password), Json);
@@ -53,11 +53,12 @@ public abstract class ApiTestBase(ShopApiFactory factory)
     /// <summary>Registers a new private customer, who pays by card, and signs them in.</summary>
     protected async Task<Customer> NewCustomerAsync()
     {
+        var email = UniqueEmail("test");
         var response = await Http.PostAsJsonAsync("/api/auth/register", new RegisterCustomerRequest(
-            "Test Person", UniqueEmail("test"), DemoData.DemoPassword, new AddressDto("Street 1", "Belgrade", "11000", "Serbia")), Json);
+            "Test Person", email, DemoData.DemoPassword, new AddressDto("Street 1", "Belgrade", "11000", "Serbia")), Json);
         response.EnsureSuccessStatusCode();
         var session = (await response.Content.ReadFromJsonAsync<SignInResponse>(Json))!;
-        return new Customer(WithToken(session.AccessToken), session.User.Id, session.User.ClientId!.Value);
+        return new Customer(WithToken(session.AccessToken), session.User.Id, session.User.ClientId!.Value, email);
     }
 
     /// <summary>An admin sets up a company and a login for it; the company's buyer signs in.</summary>
@@ -75,7 +76,7 @@ public abstract class ApiTestBase(ShopApiFactory factory)
         user.EnsureSuccessStatusCode();
         var userId = (await user.Content.ReadFromJsonAsync<UserDto>(Json))!.Id;
 
-        return new Customer(await SignInAsync(email), userId, clientId);
+        return new Customer(await SignInAsync(email), userId, clientId, email);
     }
 
     protected async Task<ArticleDto> ArticleAsync(string sku)

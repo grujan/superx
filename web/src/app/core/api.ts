@@ -107,6 +107,16 @@ export class Api {
   creditNotes = (query: { invoiceId?: string; clientId?: string }) =>
     this.#get<CreditNote[]>('/api/credit-notes', query);
 
+  // PDFs need the access token, so they are fetched like any other call and then saved.
+  invoicePdf = (id: string, number: string) =>
+    this.#download(`/api/invoices/${id}/pdf`, `${number}.pdf`);
+  creditNotePdf = (id: string, number: string) =>
+    this.#download(`/api/credit-notes/${id}/pdf`, `${number}.pdf`);
+  myInvoicePdf = (id: string, number: string) =>
+    this.#download(`/api/me/invoices/${id}/pdf`, `${number}.pdf`);
+  myCreditNotePdf = (id: string, number: string) =>
+    this.#download(`/api/me/credit-notes/${id}/pdf`, `${number}.pdf`);
+
   #get<T>(url: string, params?: Params): Promise<T> {
     return this.#send(this.#http.get<T>(url, { params: clean(params) }));
   }
@@ -117,6 +127,16 @@ export class Api {
 
   #send<T>(request: Observable<T>): Promise<T> {
     return firstValueFrom(request);
+  }
+
+  async #download(url: string, fileName: string): Promise<void> {
+    const file = await this.#send(this.#http.get(url, { responseType: 'blob' }));
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = fileName;
+    link.click();
+    // Give the browser a moment to start the download before the file is released.
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 }
 

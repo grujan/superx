@@ -92,14 +92,14 @@ invoice instead.
 | Event | Reaction |
 |---|---|
 | `OrderPlaced` | Client: "we received your order" |
-| `InvoiceIssued` | Client: invoice (PDF attachment from PR 5) |
+| `InvoiceIssued` | Client: the invoice, as a PDF attachment |
 | `InvoicePaid` | Client: payment confirmation |
 | `OrderShipped` / `OrderCancelled` | Client notification |
-| `CreditNoteIssued` | Client: credit note (PDF from PR 5) |
+| `CreditNoteIssued` | Client: the credit note, as a PDF attachment |
 | `StockLow` | Warehouse: restock request |
 
 Events are published after the change is saved. A failing notification is logged and never
-undoes the business change.
+undoes the business change. See [pdf-and-email.md](pdf-and-email.md).
 
 ## Code layout
 
@@ -107,7 +107,7 @@ undoes the business change.
 src/
   SuperX.Domain/          entities, value objects, rules (no dependencies)
   SuperX.Application/     use cases (async services), DTOs, interfaces for persistence & gateways
-  SuperX.Infrastructure/  EF Core + PostgreSQL, the in-memory store, fakes (SMTP + PDF later)
+  SuperX.Infrastructure/  EF Core + PostgreSQL, the in-memory store, PDFs (QuestPDF), email (MailKit), fake payments
   SuperX.Api/             ASP.NET Core controllers, JWT sign-in, permission policies, Serilog
   SuperX.Demo/            KR1 console app running the main business flows (in memory)
 tests/

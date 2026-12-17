@@ -18,7 +18,9 @@ from the token.
 | Me | `GET /api/me` | signed in | The account, its permissions and, for a customer, its client |
 | | `GET /api/me/orders?status=&page=&pageSize=` | customer | My orders, newest first, paged |
 | | `GET /api/me/invoices?status=&page=&pageSize=` | customer | My invoices, paged |
+| | `GET /api/me/invoices/{id}/pdf` | customer | One of my invoices as a PDF |
 | | `GET /api/me/credit-notes` | customer | My credit notes |
+| | `GET /api/me/credit-notes/{id}/pdf` | customer | One of my credit notes as a PDF |
 | Cart | `GET /api/me/cart` | customer | My cart, at current prices |
 | | `POST /api/me/cart/items` | customer | Add an article |
 | | `PUT /api/me/cart/items/{articleId}` | customer | Change the quantity (0 removes it) |
@@ -42,10 +44,12 @@ from the token.
 | | `POST /api/orders/{id}/cancel` | `orders.process` | Release the stock; a confirmed order also gets a credit note (200 with it, else 204) |
 | Billing | `GET /api/invoices?clientId=&status=&overdueOnly=&page=&pageSize=` | `billing.manage` | Invoices, paged |
 | | `GET /api/invoices/{id}` | `billing.manage` | One invoice with lines and payments |
+| | `GET /api/invoices/{id}/pdf` | `billing.manage` | The invoice as a PDF (see [pdf-and-email.md](pdf-and-email.md)) |
 | | `POST /api/invoices/{id}/payments` | `billing.manage` | Register a bank transfer |
 | | `POST /api/invoices/{id}/credit-notes` | `billing.manage` | Credit some lines; refunds card payments, can return goods to stock |
 | | `POST /api/invoices/overdue-reminders` | `billing.manage` | Email every client with an overdue invoice |
 | | `GET /api/credit-notes?invoiceId=&clientId=` | `billing.manage` | Credit notes |
+| | `GET /api/credit-notes/{id}/pdf` | `billing.manage` | The credit note as a PDF |
 | Stock | `GET /api/stock?lowOnly=` | `stock.manage` | Stock per article |
 | | `GET /api/stock/report` | `stock.manage` | The same, streamed as it is read (`IAsyncEnumerable`) |
 | | `POST /api/stock/{articleId}/restock` | `stock.manage` | Book received goods |

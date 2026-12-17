@@ -44,7 +44,7 @@ one place, `RolePermissions`:
 | `orders.process` | Confirm (invoice) and cancel orders | ✓ | | ✓ |
 | `orders.ship` | Ship orders | | ✓ | ✓ |
 | `stock.manage` | See stock, restock | | ✓ | ✓ |
-| `billing.manage` | Invoices, payments, credit notes, reminders | ✓ | | ✓ |
+| `billing.manage` | Invoices and their PDFs, payments, credit notes, reminders | ✓ | | ✓ |
 | `users.manage` | Create, activate and deactivate accounts | | | ✓ |
 
 Customers have no permissions. They use the `/api/me` routes, which take the client from the
@@ -108,6 +108,7 @@ Every response has `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` an
 | `Jwt:LifetimeMinutes` | 60 | 60 |
 | `RateLimiting:AuthPerMinute` | 10 | 10 |
 | `RateLimiting:RequestsPerMinute` | 300 | 300 |
+| `Smtp:Password` | Not needed (Mailpit) | From the environment: `Smtp__Password` |
 
 ## Demo accounts
 

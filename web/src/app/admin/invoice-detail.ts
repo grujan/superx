@@ -1,8 +1,17 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  resource,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '@/core/api';
-import { Invoice, InvoiceLine } from '@/core/models';
+import { CreditNote, Invoice, InvoiceLine } from '@/core/models';
 import { Toasts, attempt } from '@/core/toasts';
 
 /** Lines and payments of one invoice, with forms to register a payment and to issue a credit note. */
@@ -73,6 +82,22 @@ import { Toasts, attempt } from '@/core/toasts';
             </button>
           </form>
         }
+
+        @if (creditNotes.hasValue() && creditNotes.value().length) {
+          <h2 class="credit-notes">Credit notes</h2>
+          @for (note of creditNotes.value(); track note.id) {
+            <div class="entry small">
+              <span>
+                <span class="mono">{{ note.number }}</span> · {{ note.issuedAt | date }} ·
+                {{ note.reason }}
+              </span>
+              <span class="amount-pdf">
+                {{ note.total | currency: 'EUR' }}
+                <button type="button" class="btn btn-sm" (click)="creditNotePdf(note)">PDF</button>
+              </span>
+            </div>
+          }
+        }
       </section>
 
       <section>
@@ -97,7 +122,7 @@ import { Toasts, attempt } from '@/core/toasts';
         </dl>
 
         @for (payment of inv.payments; track $index) {
-          <div class="payment small">
+          <div class="entry small">
             <span>{{ payment.receivedAt | date: 'short' }} · {{ payment.reference }}</span>
             <span [class.refund]="payment.isRefund">
               {{ payment.isRefund ? '−' : '' }}{{ payment.amount | currency: 'EUR' }}
@@ -185,11 +210,19 @@ import { Toasts, attempt } from '@/core/toasts';
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
-    .payment {
+    .entry {
       display: flex;
       justify-content: space-between;
       padding: 6px 0;
       border-top: 1px solid var(--border);
+    }
+    .credit-notes {
+      margin-top: 24px;
+    }
+    .amount-pdf {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .refund {
       color: var(--danger);
@@ -210,6 +243,11 @@ export class InvoiceDetail {
     source: this.invoice,
     computation: () => ({}),
   });
+  /** The invoice's credit notes, loaded again whenever the page reloads the invoice. */
+  protected readonly creditNotes = resource({
+    params: () => this.invoice(),
+    loader: ({ params }) => this.#api.creditNotes({ invoiceId: params.id }),
+  });
   protected readonly creditReason = signal('');
   protected readonly returnToStock = signal(true);
 
@@ -221,6 +259,10 @@ export class InvoiceDetail {
       quantity ? [{ invoiceLineId, quantity }] : [],
     ),
   );
+
+  protected async creditNotePdf(note: CreditNote): Promise<void> {
+    await attempt(() => this.#api.creditNotePdf(note.id, note.number));
+  }
 
   protected creditQuantity(line: InvoiceLine): number {
     return this.creditQuantities()[line.id] ?? 0;

@@ -10,5 +10,9 @@ internal sealed class ConsoleNotificationSender : INotificationSender
         ArgumentNullException.ThrowIfNull(notification);
         await Task.Delay(TimeSpan.FromMilliseconds(100), ct);
         Out.Mail(notification.To, notification.Subject, notification.Body);
+        foreach (var file in notification.Attachments)
+        {
+            Out.Attachment(file.FileName, file.Content.Length);
+        }
     }
 }

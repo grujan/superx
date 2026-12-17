@@ -9,7 +9,7 @@ namespace SuperX.Api.Controllers;
 
 [Route("api/invoices")]
 [Authorize(Policy = Permission.ManageBilling)]
-public sealed class InvoicesController(BillingService billing) : ApiController
+public sealed class InvoicesController(BillingService billing, BillingDocuments documents) : ApiController
 {
     /// <summary>Invoices, newest first. Filter by client, status, or overdue only.</summary>
     [HttpGet]
@@ -25,6 +25,13 @@ public sealed class InvoicesController(BillingService billing) : ApiController
     [HttpGet("{id:guid}")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<InvoiceDto> Get(Guid id, CancellationToken ct) => billing.GetInvoiceAsync(id, ct);
+
+    /// <summary>The invoice as a PDF file.</summary>
+    [HttpGet("{id:guid}/pdf")]
+    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, BillingDocuments.PdfContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<FileContentResult> Pdf(Guid id, CancellationToken ct) =>
+        Download(await documents.InvoicePdfAsync(id, ct: ct));
 
     /// <summary>Records a bank transfer received for this invoice.</summary>
     [HttpPost("{id:guid}/payments")]
