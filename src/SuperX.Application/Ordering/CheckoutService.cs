@@ -12,7 +12,7 @@ using SuperX.Domain.Ordering;
 namespace SuperX.Application.Ordering;
 
 /// <summary>Turns a client's cart into an order and reserves the stock for it.</summary>
-public sealed class CheckoutService(
+public sealed partial class CheckoutService(
     IRepository<Client> clients,
     IRepository<Cart> carts,
     IRepository<Article> articles,
@@ -63,7 +63,10 @@ public sealed class CheckoutService(
         await orders.AddAsync(order, ct);
         await unitOfWork.SaveChangesAsync(ct);
 
-        logger.LogInformation("Order {OrderNumber} placed by client {ClientId} for {Total}", order.Number, client.Id, order.Totals.Gross);
+        LogOrderPlaced(order.Number, client.Id, order.Totals.Gross);
         return OrderDto.From(order, client.Name);
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Order {OrderNumber} placed by client {ClientId} for {Total}")]
+    private partial void LogOrderPlaced(string orderNumber, Guid clientId, Money total);
 }

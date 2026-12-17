@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using SuperX.Application.Abstractions;
 using SuperX.Application.Common;
 using SuperX.Application.Contracts;
@@ -48,6 +49,11 @@ public sealed class CatalogService(
         return article.Id;
     }
 
+    // The filter runs as SQL, where only ToLower() + Contains translates: the culture and
+    // comparison overloads the analyzers ask for would fail at run time.
+    [SuppressMessage("Globalization", "CA1304", Justification = "Translated to SQL LOWER().")]
+    [SuppressMessage("Globalization", "CA1311", Justification = "Translated to SQL LOWER().")]
+    [SuppressMessage("Performance", "CA1862", Justification = "Translated to SQL LOWER() LIKE.")]
     public async Task<PagedResult<ArticleDto>> SearchArticlesAsync(ArticleQuery query, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(query);

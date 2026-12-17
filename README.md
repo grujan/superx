@@ -9,6 +9,7 @@ clients, invoices, payments and credit notes. It's a learning project for the
 - [docs/database.md](docs/database.md): the PostgreSQL schema, how the domain maps to it, concurrency, migrations.
 - [docs/security.md](docs/security.md): sign-in, roles and permissions, rate limits, logging.
 - [docs/pdf-and-email.md](docs/pdf-and-email.md): invoice and credit note PDFs, the emails the shop sends, Mailpit.
+- [docs/testing.md](docs/testing.md): the three test levels, how to run them, code coverage.
 - [docs/conventions.md](docs/conventions.md): coding conventions for the backend and the frontend.
 
 ## Run it
@@ -35,7 +36,8 @@ demo data again.
 Other commands:
 
 ```bash
-dotnet test                            # domain unit tests; API tests on PostgreSQL and Mailpit in Docker
+dotnet test                            # domain, application and API tests (the API tests need Docker)
+bash scripts/coverage.sh               # the same, with a coverage report; fails below 90% line coverage
 dotnet run --project src/SuperX.Demo   # console walkthrough of the business flows (PR 1)
 cd web && npm run check                # Prettier check and production build of the web app
 ```
@@ -67,5 +69,5 @@ Every demo account has the password `Demo123!`. The sign-in page lists them in d
 | 3 | EF Core, real-world domain | PostgreSQL, relationships, migrations, complex types and value converters, optimistic concurrency, paging in SQL |
 | 4 | Security, errors, logging | JWT, roles and permissions, Serilog, rate limiting; Angular login |
 | 5 | Invoices and email | Invoice and credit note PDFs (QuestPDF), emails with attachments (MailKit), Mailpit |
-| 6 | Clean code and coverage | Unit and integration tests (Testcontainers), coverage report |
+| 6 | Clean code and coverage | Application tests on the in-memory store, more API tests, stricter analyzers, coverage report and minimum (96.8% lines) |
 | 7 | Docker, production ready | Multi-stage images, docker compose (API, DB, web, Mailpit), health checks, CI |
