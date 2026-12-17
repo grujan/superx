@@ -24,11 +24,15 @@ Short on purpose: this is a small learning app. Where a rule is missing, follow 
 - **Persistence**: one `IEntityTypeConfiguration` class per aggregate, covering its child entities;
   no EF attributes in the domain. Repository predicates use stored properties only, so they run in
   SQL. A model change ships with its migration (see [database.md](database.md)).
-- **Formatting**: `dotnet format` must leave nothing to change (`dotnet format --verify-no-changes`).
-  Warnings are errors.
-- **Tests**: a class per production class (`OrderTests`); method names read as a sentence about the
-  behaviour (`Confirming_an_order_twice_returns_409`). The domain tests need no mocks; the API tests
-  run the real app in memory with `WebApplicationFactory`.
+- **Formatting and analyzers**: `dotnet format` must leave nothing to change
+  (`dotnet format --verify-no-changes`). Warnings are errors, the .NET analyzers run their
+  `Recommended` set and the build checks the `.editorconfig` style rules (`Directory.Build.props`).
+  Switch a rule off in `.editorconfig` with a comment saying why, or for one member with
+  `[SuppressMessage]` and a `Justification`.
+- **Tests**: method names read as a sentence about the behaviour
+  (`Confirming_an_order_twice_returns_409`). Domain tests need no mocks; application tests run the
+  services on the in-memory store with a fake clock; API tests run the real app on PostgreSQL. See
+  [testing.md](testing.md).
 
 ## Frontend (Angular)
 

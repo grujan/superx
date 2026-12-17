@@ -2,11 +2,12 @@ using Microsoft.Extensions.Logging;
 using SuperX.Application.Abstractions;
 using SuperX.Domain.Billing;
 using SuperX.Domain.Clients;
+using SuperX.Domain.Common;
 
 namespace SuperX.Application.Billing;
 
 /// <summary>Charges and refunds card invoices through the payment gateway.</summary>
-public sealed class PaymentProcessor(
+public sealed partial class PaymentProcessor(
     IPaymentGateway gateway,
     IUnitOfWork unitOfWork,
     TimeProvider time,
@@ -52,7 +53,7 @@ public sealed class PaymentProcessor(
         var amount = invoice.RefundDue;
         if (invoice.PaymentMethod != PaymentMethod.Card)
         {
-            logger.LogInformation("Invoice {InvoiceNumber}: {Amount} must be paid back by bank transfer", invoice.Number, amount);
+            LogBankRefundDue(invoice.Number, amount);
             return false;
         }
 
@@ -87,7 +88,7 @@ public sealed class PaymentProcessor(
             var result = await call(timeout.Token);
             if (!result.Succeeded)
             {
-                logger.LogWarning("Card {Operation} for invoice {InvoiceNumber} failed: {Error}", operation, invoiceNumber, result.Error);
+                LogGatewayFailed(operation, invoiceNumber, result.Error);
             }
 
             return result;
@@ -95,8 +96,17 @@ public sealed class PaymentProcessor(
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
             // Our timeout fired, not the caller's token: report it instead of failing the whole request.
-            logger.LogWarning("Card {Operation} for invoice {InvoiceNumber} timed out after {Timeout}", operation, invoiceNumber, GatewayTimeout);
+            LogGatewayTimedOut(operation, invoiceNumber, GatewayTimeout);
             return null;
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Invoice {InvoiceNumber}: {Amount} must be paid back by bank transfer")]
+    private partial void LogBankRefundDue(string invoiceNumber, Money amount);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Card {Operation} for invoice {InvoiceNumber} failed: {Error}")]
+    private partial void LogGatewayFailed(string operation, string invoiceNumber, string? error);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Card {Operation} for invoice {InvoiceNumber} timed out after {Timeout}")]
+    private partial void LogGatewayTimedOut(string operation, string invoiceNumber, TimeSpan timeout);
 }

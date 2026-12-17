@@ -394,3 +394,12 @@ dotnet_naming_style.s_camelcase.capitalization = camel_case
 [**/Migrations/*.cs]
 generated_code = true
 dotnet_analyzer_diagnostic.severity = none
+
+# Recommended analyzer rules that don't fit this code base.
+[*.cs]
+# Names like Permission, DomainEventHandler and ShopApiCollection say what the type is.
+dotnet_diagnostic.CA1711.severity = none
+
+# Test names are sentences: Confirming_an_order_twice_returns_409.
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none

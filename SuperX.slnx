@@ -8,6 +8,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SuperX.Api.Tests/SuperX.Api.Tests.csproj" />
+    <Project Path="tests/SuperX.Application.Tests/SuperX.Application.Tests.csproj" />
     <Project Path="tests/SuperX.Domain.Tests/SuperX.Domain.Tests.csproj" />
   </Folder>
 </Solution>
