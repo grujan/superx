@@ -38,6 +38,7 @@ import { StatusBadge } from '@/shared/status-badge';
                 <th>Status</th>
                 <th class="num">Total</th>
                 <th class="num">Amount due</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -55,6 +56,11 @@ import { StatusBadge } from '@/shared/status-badge';
                   </td>
                   <td class="num">{{ invoice.total | currency: 'EUR' }}</td>
                   <td class="num">{{ invoice.amountDue | currency: 'EUR' }}</td>
+                  <td class="actions">
+                    <button type="button" class="btn btn-sm" (click)="invoicePdf(invoice)">
+                      PDF
+                    </button>
+                  </td>
                 </tr>
               }
             </tbody>
@@ -83,6 +89,7 @@ import { StatusBadge } from '@/shared/status-badge';
               <th>Issued</th>
               <th>Reason</th>
               <th class="num">Total</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -93,6 +100,11 @@ import { StatusBadge } from '@/shared/status-badge';
                 <td>{{ note.issuedAt | date }}</td>
                 <td>{{ note.reason }}</td>
                 <td class="num">{{ note.total | currency: 'EUR' }}</td>
+                <td class="actions">
+                  <button type="button" class="btn btn-sm" (click)="creditNotePdf(note)">
+                    PDF
+                  </button>
+                </td>
               </tr>
             }
           </tbody>
@@ -121,6 +133,14 @@ export class MyInvoicesPage implements OnInit {
     ]);
     this.client.set(profile?.client ?? null);
     this.creditNotes.set(creditNotes ?? []);
+  }
+
+  protected async invoicePdf(invoice: Invoice): Promise<void> {
+    await attempt(() => this.#api.myInvoicePdf(invoice.id, invoice.number));
+  }
+
+  protected async creditNotePdf(note: CreditNote): Promise<void> {
+    await attempt(() => this.#api.myCreditNotePdf(note.id, note.number));
   }
 
   protected async load(page: number): Promise<void> {

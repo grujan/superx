@@ -30,6 +30,9 @@ internal static class Out
         Write(ConsoleColor.DarkCyan, $"      {body}");
     }
 
+    public static void Attachment(string fileName, int bytes) =>
+        Write(ConsoleColor.DarkCyan, $"      attached: {fileName} ({bytes / 1024.0:0.#} KB)");
+
     private static void Write(ConsoleColor color, string text)
     {
         lock (Gate)

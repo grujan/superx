@@ -18,5 +18,13 @@ services:
       timeout: 3s
       retries: 10
 
+  # Catches every email the API sends, so nothing reaches a real inbox.
+  # Read them at http://localhost:8025.
+  mail:
+    image: axllent/mailpit:v1.35
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # web inbox
+
 volumes:
   pgdata:

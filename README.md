@@ -8,6 +8,7 @@ clients, invoices, payments and credit notes. It's a learning project for the
 - [docs/api.md](docs/api.md): the REST API, its error format and status codes.
 - [docs/database.md](docs/database.md): the PostgreSQL schema, how the domain maps to it, concurrency, migrations.
 - [docs/security.md](docs/security.md): sign-in, roles and permissions, rate limits, logging.
+- [docs/pdf-and-email.md](docs/pdf-and-email.md): invoice and credit note PDFs, the emails the shop sends, Mailpit.
 - [docs/conventions.md](docs/conventions.md): coding conventions for the backend and the frontend.
 
 ## Run it
@@ -16,7 +17,7 @@ Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download), [Node.js 22+]
 and Docker.
 
 ```bash
-# PostgreSQL on localhost:5432
+# PostgreSQL on localhost:5432, and Mailpit (catches every email) on http://localhost:8025
 docker compose up -d
 
 # API on http://localhost:5080 (Swagger UI at /swagger); creates the tables and demo data on first run
@@ -34,7 +35,7 @@ demo data again.
 Other commands:
 
 ```bash
-dotnet test                            # domain unit tests; API tests on PostgreSQL in Docker
+dotnet test                            # domain unit tests; API tests on PostgreSQL and Mailpit in Docker
 dotnet run --project src/SuperX.Demo   # console walkthrough of the business flows (PR 1)
 cd web && npm run check                # Prettier check and production build of the web app
 ```
@@ -49,7 +50,9 @@ Every demo account has the password `Demo123!`. The sign-in page lists them in d
 3. Sign in as `sales@superx.example`. **Back office › Orders**: confirm it. Card clients are
    charged at once; companies get an invoice with payment terms, within their credit limit.
 4. **Back office › Invoices**: register a bank transfer, or credit some lines (with or without
-   putting the goods back in stock). Card payments are refunded automatically.
+   putting the goods back in stock). Card payments are refunded automatically. Every invoice and
+   credit note has a **PDF** button, and Mailpit (http://localhost:8025) has the emails the
+   clients got, with the PDFs attached.
 5. Sign in as `warehouse@superx.example`: ship the order, and restock what runs low (MON-34-UW and
    WEBCAM-4K start low). The warehouse sees orders but cannot confirm them or see invoices.
 6. Sign in as `admin@superx.example`: everything, plus **Users** to create staff accounts and
@@ -63,6 +66,6 @@ Every demo account has the password `Demo123!`. The sign-in page lists them in d
 | 2 | REST API with ASP.NET Core | Controllers, DTO validation, ProblemDetails errors, paging, OpenAPI + Swagger UI, integration tests; Angular shop and back office |
 | 3 | EF Core, real-world domain | PostgreSQL, relationships, migrations, complex types and value converters, optimistic concurrency, paging in SQL |
 | 4 | Security, errors, logging | JWT, roles and permissions, Serilog, rate limiting; Angular login |
-| 5 | Invoices and email | Invoice and credit note PDFs, emails through a background queue, Mailpit |
+| 5 | Invoices and email | Invoice and credit note PDFs (QuestPDF), emails with attachments (MailKit), Mailpit |
 | 6 | Clean code and coverage | Unit and integration tests (Testcontainers), coverage report |
 | 7 | Docker, production ready | Multi-stage images, docker compose (API, DB, web, Mailpit), health checks, CI |

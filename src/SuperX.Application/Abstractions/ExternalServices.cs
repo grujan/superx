@@ -1,3 +1,4 @@
+using SuperX.Domain.Billing;
 using SuperX.Domain.Common;
 
 namespace SuperX.Application.Abstractions;
@@ -19,13 +20,28 @@ public sealed record PaymentResult(bool Succeeded, string? TransactionId, string
     public static PaymentResult Failure(string error) => new(false, null, error);
 }
 
-/// <summary>Sends messages to clients or staff. Console output for now; email with PDF attachments in PR 5.</summary>
+/// <summary>Sends messages to clients or staff: by email, or to the log when no mail server is set up.</summary>
 public interface INotificationSender
 {
     Task SendAsync(Notification notification, CancellationToken ct = default);
 }
 
-public sealed record Notification(string To, string Subject, string Body);
+public sealed record Notification(string To, string Subject, string Body)
+{
+    public IReadOnlyList<DocumentFile> Attachments { get; init; } = [];
+}
+
+/// <summary>A generated file: a download, or an email attachment.</summary>
+public sealed record DocumentFile(string FileName, string ContentType, byte[] Content);
+
+/// <summary>Draws invoices and credit notes as PDF files.</summary>
+public interface IPdfRenderer
+{
+    byte[] RenderInvoice(Invoice invoice);
+
+    /// <summary>The credit note, with the client's details from the invoice it credits.</summary>
+    byte[] RenderCreditNote(CreditNote creditNote, Invoice invoice);
+}
 
 public static class StaffMailboxes
 {

@@ -3,6 +3,8 @@ root = true
 # All files
 [*]
 indent_style = space
+# Matches .gitattributes, so formatters write the same line endings git stores.
+end_of_line = lf
 
 # Xml files
 [*.xml]

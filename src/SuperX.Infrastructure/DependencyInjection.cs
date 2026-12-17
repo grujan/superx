@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using SuperX.Application.Abstractions;
+using SuperX.Infrastructure.Documents;
 using SuperX.Infrastructure.Fakes;
 using SuperX.Infrastructure.InMemory;
 using SuperX.Infrastructure.Notifications;
@@ -55,7 +57,15 @@ public static class DependencyInjection
     {
         services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
         services.AddSingleton<IPaymentGateway, FakePaymentGateway>();
-        services.TryAddSingleton<INotificationSender, LoggingNotificationSender>();
+        services.AddSingleton<IPdfRenderer, QuestPdfRenderer>();
+
+        // Email when a mail server is configured, otherwise the log. TryAdd lets a host (the
+        // console demo) bring its own sender.
+        services.AddOptions<SmtpOptions>().BindConfiguration(SmtpOptions.Section);
+        services.TryAddSingleton<INotificationSender>(provider =>
+            string.IsNullOrEmpty(provider.GetRequiredService<IOptions<SmtpOptions>>().Value.Host)
+                ? ActivatorUtilities.CreateInstance<LoggingNotificationSender>(provider)
+                : ActivatorUtilities.CreateInstance<SmtpNotificationSender>(provider));
         return services;
     }
 }

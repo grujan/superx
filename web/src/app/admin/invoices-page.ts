@@ -79,6 +79,7 @@ const statuses: (InvoiceStatus | null)[] = [null, 'Issued', 'PartiallyPaid', 'Pa
                   <td class="num">{{ invoice.total | currency: 'EUR' }}</td>
                   <td class="num">{{ invoice.amountDue | currency: 'EUR' }}</td>
                   <td class="actions">
+                    <button type="button" class="btn btn-sm" (click)="pdf(invoice)">PDF</button>
                     <button type="button" class="btn btn-sm" (click)="toggle(invoice.id)">
                       {{ invoice.id === expandedId() ? 'Hide' : 'Open' }}
                     </button>
@@ -129,6 +130,10 @@ export class InvoicesPage implements OnInit {
     this.overdueOnly.set(overdueOnly);
     this.expandedId.set(null);
     void this.load(1);
+  }
+
+  protected async pdf(invoice: Invoice): Promise<void> {
+    await attempt(() => this.#api.invoicePdf(invoice.id, invoice.number));
   }
 
   protected toggle(id: string): void {

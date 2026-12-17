@@ -15,7 +15,8 @@ namespace SuperX.Api.Controllers;
 /// the access token, never from the URL, so there is no id to swap for someone else's.
 /// </summary>
 [Route("api/me")]
-public sealed class MeController(AuthService auth, OrderService orders, BillingService billing) : ApiController
+public sealed class MeController(AuthService auth, OrderService orders, BillingService billing, BillingDocuments documents)
+    : ApiController
 {
     /// <summary>The account, its permissions and, for a customer, the client it shops for.</summary>
     [HttpGet]
@@ -33,8 +34,23 @@ public sealed class MeController(AuthService auth, OrderService orders, BillingS
     public Task<PagedResult<InvoiceDto>> Invoices(InvoiceStatus? status, CancellationToken ct, int page = 1, int pageSize = 20) =>
         billing.ListInvoicesAsync(User.ClientId(), status, overdueOnly: false, page, pageSize, ct);
 
+    /// <summary>One of the customer's invoices as a PDF file. Another client's invoice is 404.</summary>
+    [HttpGet("invoices/{id:guid}/pdf")]
+    [Authorize(Policy = SecuritySetup.CustomerPolicy)]
+    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, BillingDocuments.PdfContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<FileContentResult> InvoicePdf(Guid id, CancellationToken ct) =>
+        Download(await documents.InvoicePdfAsync(id, User.ClientId(), ct));
+
     [HttpGet("credit-notes")]
     [Authorize(Policy = SecuritySetup.CustomerPolicy)]
     public Task<IReadOnlyList<CreditNoteDto>> CreditNotes(CancellationToken ct) =>
         billing.ListCreditNotesAsync(invoiceId: null, User.ClientId(), ct);
+
+    [HttpGet("credit-notes/{id:guid}/pdf")]
+    [Authorize(Policy = SecuritySetup.CustomerPolicy)]
+    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, BillingDocuments.PdfContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<FileContentResult> CreditNotePdf(Guid id, CancellationToken ct) =>
+        Download(await documents.CreditNotePdfAsync(id, User.ClientId(), ct));
 }

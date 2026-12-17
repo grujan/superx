@@ -3,7 +3,7 @@ using SuperX.Application.Abstractions;
 
 namespace SuperX.Infrastructure.Notifications;
 
-/// <summary>Writes notifications to the log. Replaced by a real SMTP sender in PR 5.</summary>
+/// <summary>Writes notifications to the log instead of sending them, when no mail server is configured.</summary>
 public sealed partial class LoggingNotificationSender(ILogger<LoggingNotificationSender> logger) : INotificationSender
 {
     public Task SendAsync(Notification notification, CancellationToken ct = default)
