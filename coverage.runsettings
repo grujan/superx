@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What `dotnet test` measures when collecting coverage. See docs/testing.md. -->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <!-- Our code only; the console demo is a walkthrough, not a product. -->
+          <Include>[SuperX.*]*</Include>
+          <Exclude>[SuperX.Demo]*,[*.Tests]*</Exclude>
+          <!-- Code no one wrote by hand: EF migrations and source generators' output. -->
+          <ExcludeByFile>**/Migrations/*.cs,**/*.g.cs,**/*.generated.cs</ExcludeByFile>
+          <ExcludeByAttribute>GeneratedCodeAttribute,CompilerGeneratedAttribute,ExcludeFromCodeCoverageAttribute</ExcludeByAttribute>
+          <SkipAutoProps>true</SkipAutoProps>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>
