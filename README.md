@@ -6,6 +6,7 @@ A small shop and back office built with .NET 10 and Angular: catalog, stock, car
 clients, invoices, payments and credit notes. It's a learning project for the
 *Fullstack Engineer: .NET Developer* learning path, delivered one key result per pull request.
 
+- [docs/SuperX-overview.pdf](docs/SuperX-overview.pdf): the whole project in one illustrated document: architecture, app flow with screenshots, how to run it.
 - [docs/domain.md](docs/domain.md): business rules, domain model and diagrams.
 - [docs/api.md](docs/api.md): the REST API, its error format and status codes.
 - [docs/database.md](docs/database.md): the PostgreSQL schema, how the domain maps to it, concurrency, migrations.
@@ -55,9 +56,23 @@ dotnet run --project src/SuperX.Demo   # console walkthrough of the business flo
 cd web && npm run check                # Prettier check and production build of the web app
 ```
 
+### Demo accounts
+
+The first start seeds these accounts. Every one has the password `Demo123!`.
+
+| Account | Role | Can do |
+|---|---|---|
+| `ana@example.com`, `marko@example.com` | Customer (pays by card) | Shop, cart, own orders and invoices |
+| `billing@acme.example`, `ap@globex.example` | Customer (company, pays invoices) | The same, with payment terms and a credit limit |
+| `sales@superx.example` | Sales | Clients, confirm or cancel orders, invoices, payments, credit notes |
+| `warehouse@superx.example` | Warehouse | See and ship orders, stock and restocking |
+| `admin@superx.example` | Admin | Everything, plus the catalog and user accounts |
+
+You can also create your own customer account on the sign-in page.
+
 ## A tour
 
-Every demo account has the password `Demo123!`. The sign-in page lists them in development.
+Every demo account has the password `Demo123!` (see [Demo accounts](#demo-accounts)).
 
 1. **Shop › Catalog**: browse without signing in. To buy, sign in as `ana@example.com` (pays by
    card) or `billing@acme.example` (a company, pays invoices), or create your own account.
