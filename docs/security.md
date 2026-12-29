@@ -98,8 +98,11 @@ Never logged: passwords, password hashes, tokens.
 
 ## Response headers
 
-Every response has `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and
-`Referrer-Policy: no-referrer`. Outside development the API also sends HSTS.
+Every response has `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+`Referrer-Policy: no-referrer` and `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`:
+the API returns JSON and PDFs, never pages, so a browser may load nothing from a response. Swagger UI,
+which only runs in development, is left out of the policy because it is a page with scripts. Outside
+development the API also sends HSTS.
 
 ## Configuration
 

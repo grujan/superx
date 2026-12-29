@@ -71,6 +71,17 @@ app.UseSerilogRequestLogging(options => options.EnrichDiagnosticContext = (diagn
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
+// Swagger UI is middleware, not an endpoint, so it must come before authorization: the fallback
+// policy (sign-in required) would otherwise answer 401 to the page itself.
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "SuperX API v1");
+        options.DocumentTitle = "SuperX API";
+    });
+}
+
 app.UseAuthentication();
 app.UseRateLimiter(); // after authentication, so requests are counted per user
 app.UseAuthorization();
@@ -78,11 +89,6 @@ app.UseAuthorization();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous(); // /openapi/v1.json
-    app.UseSwaggerUI(options =>
-    {
-        options.SwaggerEndpoint("/openapi/v1.json", "SuperX API v1");
-        options.DocumentTitle = "SuperX API";
-    });
     app.MapGet("/", () => Results.Redirect("/swagger")).AllowAnonymous().ExcludeFromDescription();
 }
 

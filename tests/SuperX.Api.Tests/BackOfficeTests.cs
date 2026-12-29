@@ -151,4 +151,13 @@ public class BackOfficeTests(ShopApiFactory factory) : ApiTestBase(factory)
         Assert.Contains("\"bearer\"", document, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("/api/invoices/{id}/pdf", document, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Swagger_UI_opens_without_signing_in()
+    {
+        var page = await Http.GetAsync("/swagger/index.html");
+
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.Contains("swagger-ui", await page.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+    }
 }

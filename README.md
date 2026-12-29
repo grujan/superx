@@ -6,6 +6,7 @@ A small shop and back office built with .NET 10 and Angular: catalog, stock, car
 clients, invoices, payments and credit notes. It's a learning project for the
 *Fullstack Engineer: .NET Developer* learning path, delivered one key result per pull request.
 
+- [docs/SuperX-overview.pdf](docs/SuperX-overview.pdf): the whole project in one illustrated document: architecture, app flow with screenshots, how to run it.
 - [docs/domain.md](docs/domain.md): business rules, domain model and diagrams.
 - [docs/api.md](docs/api.md): the REST API, its error format and status codes.
 - [docs/database.md](docs/database.md): the PostgreSQL schema, how the domain maps to it, concurrency, migrations.
