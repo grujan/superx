@@ -76,5 +76,7 @@ dotnet ef migrations add <Name> --project src/SuperX.Infrastructure --startup-pr
 ```
 
 In Development the API applies pending migrations on startup (`Database:MigrateOnStartup`) and seeds
-the demo data into an empty database. A test fails if the model has changed without a migration.
+the demo data into an empty database. Outside development the migration is a deployment
+step of its own, `dotnet SuperX.Api.dll migrate`, which runs before the new version of the API
+starts (see [docker.md](docker.md#migrations)). A test fails if the model has changed without a migration.
 To start again from the demo data: `docker compose down -v`.

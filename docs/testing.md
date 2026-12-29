@@ -7,11 +7,11 @@ level where they live, and the level above checks only that the parts are wired 
 |---|---|---|---|
 | `SuperX.Domain.Tests` | 53 | The aggregates on their own: no mocks, no I/O. | < 1 s |
 | `SuperX.Application.Tests` | 36 | The application services and event handlers on the in-memory store, with a fake clock, a fake card gateway and a mailbox that keeps what was sent. | ~2 s |
-| `SuperX.Api.Tests` | 34 | The real API in memory (`WebApplicationFactory`) on PostgreSQL and Mailpit in Docker (Testcontainers): routes, status codes, permissions, SQL and the emails. | ~20 s |
+| `SuperX.Api.Tests` | 36 | The real API in memory (`WebApplicationFactory`) on PostgreSQL and Mailpit in Docker (Testcontainers): routes, status codes, permissions, health checks, SQL and the emails. | ~20 s |
 
 ```text
          ┌───────────┐  HTTP, JSON, permissions, EF Core + PostgreSQL, SMTP
-         │    API    │  34 tests, Docker
+         │    API    │  36 tests, Docker
        ┌─┴───────────┴─┐  use cases: checkout, billing, emails, PDFs, time
        │  Application  │  36 tests, in memory
      ┌─┴───────────────┴─┐  rules: money, stock, order and invoice states
@@ -58,13 +58,17 @@ It fails if line coverage is below 90%. Set `MIN_LINE_COVERAGE` to change that.
 [coverage.runsettings](../coverage.runsettings) decides what counts: the `SuperX.*` assemblies,
 without the tests, the console demo, migrations and generated code.
 
+Keep `coverlet.collector` at 10.x or later. On Linux (and so in CI), 6.x can't find ASP.NET Core's
+shared framework when it instruments the API tests. It then skips the Application and Infrastructure
+assemblies without failing, so coverage quietly drops to about 83%.
+
 ## Coverage
 
 | | Before this PR | Now |
 |---|---|---|
-| Line | 82.6% | 96.8% |
-| Branch | | 80.6% |
-| Method | | 95.8% |
+| Line | 82.6% | 96.6% |
+| Branch | | 81.1% |
+| Method | | 97% |
 
 Some code is left uncovered on purpose, such as argument guards that the API's validation already
 stops, and `Equals` overloads. Coverage shows which code no test runs. It can't show whether the

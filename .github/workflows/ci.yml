@@ -1,0 +1,74 @@
+# Every pull request and every push to master: build and test the API (with the coverage minimum),
+# check and build the web app, then build both Docker images, start the whole stack and smoke-test it.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+# A new push to the same branch cancels the run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API build, tests and coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet build SuperX.slnx
+      - run: dotnet format SuperX.slnx --verify-no-changes --no-restore
+      # The API tests start PostgreSQL and Mailpit with Testcontainers, on the runner's Docker.
+      - run: bash scripts/coverage.sh
+      - name: Coverage summary
+        if: always()
+        run: cat TestResults/coverage/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage-report
+          path: TestResults/coverage
+          if-no-files-found: ignore
+
+  web:
+    name: Web app format check and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run check
+
+  docker:
+    name: Docker images and smoke test
+    needs: [api, web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # A throwaway key for this run only; a real deployment takes it from its secret store.
+      - name: Signing key
+        run: echo "JWT_SIGNING_KEY=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
+      - name: Build and start the stack
+        run: docker compose -f compose.app.yaml up --detach --build --wait --wait-timeout 180
+      - run: bash scripts/smoke-test.sh
+      - name: Container logs
+        if: failure()
+        run: docker compose -f compose.app.yaml logs
+      - name: Stop the stack
+        if: always()
+        run: docker compose -f compose.app.yaml down --volumes

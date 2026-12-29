@@ -72,7 +72,8 @@ convenience. The API decides.
 
 Over the limit the API answers `429` with a `Retry-After` header and code `rate_limited`. The limits
 are in the `RateLimiting` settings. Behind a reverse proxy every request would come from the
-proxy's address; the Docker setup (PR 7) adds forwarded headers for that.
+proxy's address, so in Docker the API reads the browser's address from nginx's `X-Forwarded-For`
+header (see [docker.md](docker.md#behind-nginx)).
 
 ## Errors
 

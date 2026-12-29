@@ -1,10 +1,18 @@
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
+using SuperX.Api;
 using SuperX.Api.ErrorHandling;
 using SuperX.Api.Security;
 using SuperX.Application;
 using SuperX.Infrastructure;
 using SuperX.Infrastructure.Seeding;
+
+// `dotnet SuperX.Api.dll health`: the container's health check (see HealthProbe).
+if (args is ["health"])
+{
+    return await HealthProbe.RunAsync();
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +39,19 @@ builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 
 var app = builder.Build();
+
+// `dotnet SuperX.Api.dll migrate`: the deployment step that brings the database up to date (and adds
+// the demo data when DemoData:Seed is on) before the new version of the API starts, then exits.
+if (args is ["migrate"])
+{
+    await app.Services.MigrateDatabaseAsync();
+    if (app.Configuration.GetValue("DemoData:Seed", defaultValue: false))
+    {
+        await app.Services.SeedDemoDataAsync();
+    }
+
+    return 0;
+}
 
 app.UseSecurityHeaders();
 if (!app.Environment.IsDevelopment())
@@ -67,6 +88,13 @@ if (app.Environment.IsDevelopment())
 
 app.MapControllers();
 
+// Probes for Docker and orchestrators: "live" means the process answers, "ready" that it can also
+// reach the database. Open, and not rate limited, so a busy client can't make the API look down.
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false })
+    .AllowAnonymous()
+    .DisableRateLimiting();
+app.MapHealthChecks("/health/ready").AllowAnonymous().DisableRateLimiting();
+
 // Convenient while developing. A production deployment migrates the database as a separate
 // step, before the new version of the app starts.
 if (app.Configuration.GetValue("Database:MigrateOnStartup", defaultValue: false))
@@ -80,3 +108,4 @@ if (app.Configuration.GetValue("DemoData:Seed", defaultValue: false))
 }
 
 await app.RunAsync();
+return 0;
