@@ -82,5 +82,5 @@ Every demo account has the password `Demo123!`. The sign-in page lists them in d
 | 3 | EF Core, real-world domain | PostgreSQL, relationships, migrations, complex types and value converters, optimistic concurrency, paging in SQL |
 | 4 | Security, errors, logging | JWT, roles and permissions, Serilog, rate limiting; Angular login |
 | 5 | Invoices and email | Invoice and credit note PDFs (QuestPDF), emails with attachments (MailKit), Mailpit |
-| 6 | Clean code and coverage | Application tests on the in-memory store, more API tests, stricter analyzers, coverage report and minimum (96.8% lines) |
+| 6 | Clean code and coverage | Application tests on the in-memory store, more API tests, stricter analyzers, coverage report and minimum (96.6% lines) |
 | 7 | Docker, production ready | Multi-stage non-root images, docker compose for the whole stack with a migration step, health checks, secrets from the environment, GitHub Actions CI with a smoke test |
